@@ -268,14 +268,15 @@ docs/
 - ESLint `^10` (`eslint-config-next` `16.5.3`)
 - Package manager: `npm` (`package-lock.json`), matching `studentconnect-backend` and `studentconnect-crm`.
 
-- **Already installed & active in Stage 2 (`BOOT-02`):**
-  - `zod` (`^4.6.7`) — runtime validation of env config and backend response envelopes (matches `studentconnect-backend` and `studentconnect-crm`).
-- **Approved to add when first required (Stage 3 / feature work):**
-  - `lucide-react` — icons (matches CRM ecosystem)
-  - `next/font` — built into Next.js; approved font registry (`modern-sans`, `classic-serif`, `geometric-sans`) without arbitrary user font URLs
-  - `next/image` — built into Next.js, **subject to media revocation/no-store requirements** (currently configured with `images: { unoptimized: true }` in `next.config.ts`)
-  - `react-hook-form` (+ `@hookform/resolvers`) — admission enquiry forms when implemented
-  - `shadcn/ui` primitives (copy-in components under `src/components/ui/`, aligned with `studentconnect-crm` `base-nova` / `@base-ui/react` or project Design System decision in Stage 3)
+- **Already installed & active (`BOOT-02` + `BOOT-03`):**
+  - `zod` (`^4.6.7`) — runtime validation of env config, branding appearance, and backend response envelopes (matches `studentconnect-backend` and `studentconnect-crm`).
+  - `lucide-react` — icons (matches CRM ecosystem).
+  - `class-variance-authority`, `clsx`, `tailwind-merge` — variant styling & `cn()` helper for UI primitives.
+  - `@base-ui/react` — accessible dialog/focus-trap primitive for `MobileNavDrawer` (matches CRM ecosystem).
+  - `next/font` — built into Next.js; approved font registry (`modern-sans`, `classic-serif`, `geometric-sans`), with non-default fonts set to `preload: false`.
+- **Approved to add when first required (feature work):**
+  - `next/image` — built into Next.js, **subject to media revocation/no-store requirements** (currently configured with `images: { unoptimized: true }` in `next.config.ts`).
+  - `react-hook-form` (+ `@hookform/resolvers`) — admission enquiry forms when implemented (`WEB-FE-06`).
 
 **Explicitly NOT required initially (do not install without approved decision):**
 - Axios
@@ -334,7 +335,7 @@ docs/
 
 ### Feature folders
 
-**Current active foundation (`BOOT-02`) creates only `src/app/` and `src/lib/`. Target layout as features are added:**
+**Current active foundation (`BOOT-02` + `BOOT-03`) creates `src/app/`, `src/components/` (`common/`, `ui/`, `design-system/`), and `src/lib/`. Target layout as features are added:**
 
 ```text
 src/

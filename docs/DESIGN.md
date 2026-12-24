@@ -1,272 +1,154 @@
 # Design System
 
-> Default visual foundation for Next.js + Tailwind CSS + shadcn/ui projects.
-> Project-specific design decisions can extend or override these defaults.
+> Configured during **BOOT-03 — Design System** (2026-12-24).
+> This document is the single source of truth for StudentConnect Website's visual foundation.
 
-## Design Mode
+## Design Configuration
 
-The following values are defaults and may be overridden during Project Understanding or Design System setup.
-
-- **Application Type:** [Dashboard / Public Website / E-commerce / Hybrid / Other]
-- **Mode:** default
-- **Theme:** [Light / Dark / System / Configurable Branding / Template-defined]
-- **Font:** Inter (default)
-- **Icon:** Lucide
-- **Component Library:** shadcn/ui where required
-- **Branding:** [Fixed / Configurable]
-- **Layout:** [Application Shell / Public Website / Custom]
-
-The approved project-specific design configuration takes precedence over the defaults in this document.
-
-Do not introduce dashboard layouts, theme switching or fixed branding unless required by the project.
+- **Application Type:** Public Website (multi-tenant educational institute websites)
+- **Mode:** Configurable branding on a clean light canvas
+- **Theme:** Configurable Branding (no Light/Dark/System switching; no `next-themes`)
+- **Fonts:** Backend-supported font registry via `next/font/google`:
+  - `modern-sans` (default, preloaded) → **Inter**
+  - `classic-serif` (`preload: false`) → **Lora** (display/headings) + **Inter** (body)
+  - `geometric-sans` (`preload: false`) → **Plus Jakarta Sans** (display + body)
+- **Icons:** `lucide-react`
+- **Component Library:** Minimal shadcn-compatible primitives in `src/components/ui/` (+ `@base-ui/react/dialog` for accessible `MobileNavDrawer`)
+- **Branding:** Runtime validated CSS custom properties from backend `appearance` (`primary_color`, `secondary_color`, `font`, `option`)
+- **Layout:** Public Website (`header` → `main` sections → `footer`), no dashboard sidebar
+- **Showcase Route:** `/design-system` (**dev-only**; returns generic HTTP `404` when `NODE_ENV === "production"`)
 
 ---
 
-## 1. Semantic Color System (shadcn/ui CSS Variables)
+## 1. Branding & Runtime Validation Contract
 
-Use semantic design tokens instead of hardcoded presentation colors in UI components.
-For projects supporting multiple themes, ensure tokens work across all supported themes.
-For projects supporting configurable branding, validated branding values may populate semantic CSS variables at runtime.
-Maintain readable contrast, accessible interaction states and safe fallback values.
-The following Zinc theme is the default reference. Project-specific design systems may override these values.
+Only actual backend-supported `appearance` fields are configurable (`studentconnect-backend/src/modules/websites/website-configuration.schema.ts`):
 
-**Default Theme (Zinc):**
+| Field | Allowed Values | Default |
+| --- | --- | --- |
+| `primary_color` | 6-digit hex (`/^#[0-9a-fA-F]{6}$/`) | `#1f4b99` |
+| `secondary_color` | 6-digit hex (`/^#[0-9a-fA-F]{6}$/`) | `#f0a23b` |
+| `font` | `modern-sans` \| `classic-serif` \| `geometric-sans` | `modern-sans` |
+| `option` | `clean` \| `warm` \| `bold` | `clean` |
 
-| Role        | Tailwind Class                               | Light Mode (HSL) | Dark Mode (HSL)  | Usage                     |
-| ----------- | -------------------------------------------- | ---------------- | ---------------- | ------------------------- |
-| Background  | `bg-background`                              | `0 0% 100%`      | `240 10% 3.9%`   | Main page backgrounds     |
-| Foreground  | `text-foreground`                            | `240 10% 3.9%`   | `0 0% 98%`       | Primary text              |
-| Primary     | `bg-primary text-primary-foreground`         | `240 5.9% 10%`   | `0 0% 98%`       | Main CTA buttons          |
-| Secondary   | `bg-secondary text-secondary-foreground`     | `240 4.8% 95.9%` | `240 3.7% 15.9%` | Secondary buttons         |
-| Muted       | `bg-muted text-muted-foreground`             | `240 4.8% 95.9%` | `240 3.7% 15.9%` | Subtle backgrounds        |
-| Accent      | `bg-accent text-accent-foreground`           | `240 4.8% 95.9%` | `240 3.7% 15.9%` | Hover states              |
-| Destructive | `bg-destructive text-destructive-foreground` | `0 84.2% 60.2%`  | `0 62.8% 30.6%`  | Error states              |
-| Border      | `border-border`                              | `240 5.9% 90%`   | `240 3.7% 15.9%` | Dividers / Borders        |
-| Card        | `bg-card text-card-foreground`               | `0 0% 100%`      | `240 10% 3.9%`   | Panels and floating cards |
+Implementation: [branding.ts](file:///Users/vinay/Workspace/vinaycreative/Student-Connect/studentconnect-website/src/lib/branding.ts) (`buildBrandStyle`, `resolveAppearance`, `getAccessibleForeground`, `resolveFocusRingColor`, `getContrastRatio`).
 
-### Semantic Status Colors
-
-Use these exclusively for validation and status banners.
-
-- **Success:** `bg-green-500`
-- **Warning:** `bg-amber-500`
-- **Info:** `bg-blue-500`
-- **Error:** `bg-red-500`
+- Invalid or untrusted values fall back field-by-field to safe defaults without throwing or injecting arbitrary CSS.
+- Foreground ink (`#ffffff` vs `#111827`) is selected automatically per brand color using WCAG 2.1 relative luminance for maximum contrast.
+- Focus ring falls back to `#111827` if `primary_color` has contrast `< 3.0:1` against `#ffffff`.
+- Arbitrary user CSS, JavaScript, and external font URLs are prohibited.
 
 ---
 
-## 2. Typography
+## 2. Semantic Color System (`src/app/globals.css`)
 
-**Default Font Family (Sans):** Inter, ui-sans-serif, system-ui, sans-serif.
-Configure approved fonts using next/font where appropriate.
-Projects may define fixed typography or supported configurable font combinations.
-For configurable typography, use an approved font registry rather than arbitrary user-provided font URLs or CSS.
-The typography scale below is the default reference and may be adapted to the approved design system.
+Never hardcode presentation colors inside components; always use semantic Tailwind classes mapped through `@theme inline`.
 
-### Scale
+| Role | Tailwind Token | CSS Variable | Default | Usage |
+| --- | --- | --- | --- | --- |
+| Background | `bg-background` | `--background` | `#ffffff` | Main page canvas |
+| Foreground | `text-foreground` | `--foreground` | `#18181b` | Primary text |
+| Card | `bg-card` | `--card` | `#ffffff` | Card surfaces |
+| Muted | `bg-muted` | `--muted` | `#f4f4f5` | Alternating sections, skeletons |
+| Muted Foreground | `text-muted-foreground` | `--muted-foreground` | `#52525b` | Supporting/helper text |
+| Surface Tinted | `bg-surface-tinted` | `--surface-tinted` | `#f8fafc` | Subtle option-tinted bands |
+| Primary | `bg-primary` | `--brand-primary` | `#1f4b99` | Primary CTAs, accents, active states |
+| Primary Foreground | `text-primary-foreground` | `--brand-primary-foreground` | `#ffffff` | Auto WCAG ink on primary |
+| Secondary | `bg-secondary` | `--brand-secondary` | `#f0a23b` | Secondary CTAs, highlights |
+| Secondary Foreground | `text-secondary-foreground` | `--brand-secondary-foreground` | `#111827` | Auto WCAG ink on secondary |
+| Border / Input | `border-border` / `border-input` | `--border` / `--input` | `#e4e4e7` / `#d4d4d8` | Dividers & form borders |
+| Focus Ring | `ring-ring` | `--brand-ring` | `#1f4b99` | Keyboard focus indicator |
 
-| Role        | Size | Line Height | Weight | Tracking |
-| ----------- | ---- | ----------- | ------ | -------- |
-| **display** | 48px | 1.1         | 800    | -0.02em  |
-| **h1**      | 36px | 1.2         | 700    | -0.02em  |
-| **h2**      | 30px | 1.25        | 600    | -0.01em  |
-| **h3**      | 24px | 1.3         | 600    | -0.01em  |
-| **h4**      | 20px | 1.4         | 500    | normal   |
-| **body_lg** | 18px | 1.6         | 400    | normal   |
-| **body**    | 16px | 1.6         | 400    | normal   |
-| **body_sm** | 14px | 1.5         | 400    | normal   |
-| **label**   | 14px | 1.5         | 500    | normal   |
-| **caption** | 12px | 1.5         | 400    | normal   |
+### Semantic Status Colors (fixed across all institutes)
 
----
+- **Success:** `bg-success` (`#15803d`), `bg-success-subtle` (`#f0fdf4`), `text-success`
+- **Warning:** `bg-warning` (`#b45309`), `bg-warning-subtle` (`#fffbeb`), `text-warning`
+- **Error / Destructive:** `bg-destructive` (`#dc2626`), `bg-destructive-subtle` (`#fef2f2`), `text-destructive`
+- **Info:** `bg-info` (`#1d4ed8`), `bg-info-subtle` (`#eff6ff`), `text-info`
 
-## 3. Spacing & Border Radius
+### Appearance Option Modifiers (`data-appearance`)
 
-Use Tailwind's default spacing scale.
-
-| Token        | Value | Tailwind Class    |
-| ------------ | ----- | ----------------- |
-| **micro**    | 4px   | `gap-1` / `p-1`   |
-| **base**     | 8px   | `gap-2` / `p-2`   |
-| **standard** | 16px  | `gap-4` / `p-4`   |
-| **section**  | 32px  | `gap-8` / `p-8`   |
-| **macro**    | 64px  | `gap-16` / `p-16` |
-
-### Component Defaults
-
-| Element              | Radius | Tailwind Class |
-| -------------------- | ------ | -------------- |
-| Checkboxes, tooltips | 6px    | `rounded-sm`   |
-| Inputs, buttons      | 8px    | `rounded-md`   |
-| Cards, dialogs       | 12px   | `rounded-lg`   |
-| Pills, avatars       | 9999px | `rounded-full` |
+| Option | Muted Surface | Tinted Surface | Border | Card Radius | Control Radius | Heading Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `clean` | `#f4f4f5` | `#f8fafc` | `#e4e4e7` | `0.75rem` | `0.5rem` | `700` |
+| `warm` | `#f7f3ee` | `#fbf8f3` | `#e7dfd4` | `1rem` | `0.625rem` | `600` |
+| `bold` | `#f1f5f9` | `#eef2ff` | `#cbd5e1` | `0.5rem` | `0.375rem` | `800` |
 
 ---
 
-## 4. Layout & Global Alignment
+## 3. Typography
 
-Choose the layout according to the approved application type.
+Configured in [fonts.ts](file:///Users/vinay/Workspace/vinaycreative/Student-Connect/studentconnect-website/src/lib/fonts.ts).
 
-### Dashboard Layout
+- `modern-sans` uses `Inter` (`preload: true`).
+- `classic-serif` uses `Lora` (`preload: false`) for `h1`–`h4` / `font-display` paired with `Inter` for body copy.
+- `geometric-sans` uses `Plus Jakarta Sans` (`preload: false`) for headings and body copy.
+- Setting `preload: false` on non-default font combinations prevents unused font downloads on default visitors' pages.
 
-```text
-┌──────────────┬─────────────────────────────┐
-│              │ Header                      │
-│   Sidebar    ├─────────────────────────────┤
-│              │                             │
-│              │ Main Content                │
-│              │                             │
-└──────────────┴─────────────────────────────┘
-```
+### Responsive Scale
 
-Use this layout for administrative and operational applications where appropriate.
-
-### Public Website Layout
-
-```text
-┌────────────────────────────────────────────┐
-│ Header / Navigation                        │
-├────────────────────────────────────────────┤
-│                                            │
-│ Main Content                               │
-│                                            │
-│ Page Sections                              │
-│                                            │
-├────────────────────────────────────────────┤
-│ Footer                                     │
-└────────────────────────────────────────────┘
-```
-
-Use this layout for marketing websites, landing pages and other public-facing applications.
-
-### Global Alignment Rule
-
-Maintain consistent content alignment according to the approved design system.
-
-Default container:
-
-`max-w-7xl mx-auto w-full px-4 md:px-8`
-
-Headers, content sections and footers should use consistent internal alignment where appropriate.
-
-Full-width backgrounds, hero sections and other intentional full-width layouts are allowed when defined by the design system.
-
-Do not force dashboard layouts into public websites.
-
-Do not introduce a sidebar unless the product requires one.
-
-### Global Alignment Rule
-
-**CRITICAL:** The `<header>`, `<main>`, and `<footer>` must **all** share the exact same internal container width to prevent layout mismatch.
-
-**Global Container Class:** `max-w-7xl mx-auto w-full px-4 md:px-8`
-
-Do not let header content stretch to the edges of the screen while main content is boxed in the center. All left and right edges must perfectly align vertically.
+| Role | Classes | Notes |
+| --- | --- | --- |
+| Display / Hero | `font-display text-4xl md:text-5xl leading-tight tracking-tight font-[var(--heading-weight)]` | Hero headlines |
+| H1 / Section Title | `text-3xl md:text-4xl leading-tight tracking-tight font-[var(--heading-weight)]` | Page headings |
+| H2 | `text-2xl md:text-3xl leading-snug font-semibold tracking-tight` | Section headings |
+| H3 / Card Title | `text-lg leading-snug font-semibold tracking-tight` | Card headings |
+| Body Large | `text-lg leading-relaxed text-muted-foreground` | Lead copy |
+| Body | `text-base leading-relaxed` | Standard prose |
+| Body Small | `text-sm text-muted-foreground` | Helper/supporting text |
+| Label | `text-sm font-medium leading-none` | Form labels |
+| Caption | `text-xs text-muted-foreground` | Metadata, hints |
 
 ---
 
-## 5. Responsive & Mobile Rules
+## 4. Layout Primitives & Alignment
 
-Design mobile-first. Mobile UI should not simply be a smaller desktop UI.
+Shared primitives in `src/components/common/`:
 
-### Breakpoints
+- **`Container`** (`container.tsx`): `max-w-7xl mx-auto w-full px-4 sm:px-6 md:px-8` (sizes: `narrow`, `default`, `wide`). Future `<header>`, `<main>` sections, and `<footer>` must share this container alignment.
+- **`Section`** (`section.tsx`): full-width background tones (`default`, `muted`, `tinted`, `primary`), responsive vertical padding (`compact`, `default`, `spacious`), wraps `Container`.
+- **`SectionHeading`** (`section.tsx`): optional eyebrow, heading (`h1`/`h2`/`h3`), description, `left`/`center` alignment.
+- **`ResponsiveGrid`** (`section.tsx`): mobile-first `grid-cols-1` scaling across `sm:` and `lg:` (`columns={2 | 3 | 4}`).
 
-| Device  | Width      | Tailwind Prefix |
-| ------- | ---------- | --------------- |
-| Mobile  | `< 768px`  | (default)       |
-| Tablet  | `≥ 768px`  | `md:`           |
-| Desktop | `≥ 1024px` | `lg:`           |
-| Wide    | `≥ 1280px` | `xl:`           |
-
-### Mobile Transformations
-
-Apply only the transformations relevant to the application.
-
-**Dashboard applications:**
-
-- Sidebar → Sheet / Mobile Navigation.
-- Multi-column form → Single column.
-- Large table → Scroll / List / Detail.
-- Filter bar → Filter Sheet.
-
-**Public websites:**
-
-- Desktop navigation → Accessible mobile navigation.
-- Multi-column sections → Responsive stacked sections.
-- Card grids → Reduced columns or single column.
-- Hero sections → Responsive text and media composition.
-- Multi-column forms → Single column.
-- Footer columns → Responsive stacked groups.
-
-Preserve content hierarchy and usability across viewport sizes.
-
-Minimum comfortable touch target: 44px.
+No dashboard sidebar or application shell.
 
 ---
 
-## 6. Components
+## 5. UI Primitives (`src/components/ui/`)
 
-### Buttons
-
-Use shadcn/ui Button.
-
-- **sm:** `h-8` (32px)
-- **default:** `h-9` (36px)
-- **lg:** `h-10` (40px)
-- **icon:** `h-9 w-9` (36px square)
-
-### Inputs
-
-Every input must support these states and have a visible focus ring:
-
-- **Default**
-- **Focus** (`ring-2 ring-ring`)
-- **Disabled** (`opacity-50 cursor-not-allowed`)
-- **Error** (`border-destructive`)
+| Component | File | Rendering | Key States / Notes |
+| --- | --- | --- | --- |
+| `Button` / `buttonVariants` | `button.tsx` | Server | `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`; `sm`/`default`/`lg`/`icon`; `loading` (`aria-busy`), `disabled`, focus ring |
+| `Input` | `input.tsx` | Server | Default, focus ring, disabled, `aria-invalid` error border, `h-11` mobile / `h-10` desktop |
+| `Textarea` | `textarea.tsx` | Server | Default, focus ring, disabled, `aria-invalid` |
+| `Select` | `select.tsx` | Server | Native accessible `<select>` + Lucide `ChevronDown`, focus ring, disabled, `aria-invalid` |
+| `Checkbox` | `checkbox.tsx` | Server | Native accessible `<input type="checkbox">` with brand-checked fill & focus ring |
+| `Label` | `label.tsx` | Server | Supports `required` indicator with screen-reader text |
+| `Card` (+ Header/Title/Description/Content/Footer) | `card.tsx` | Server | Option-reactive radius & surface tokens |
+| `Badge` / `badgeVariants` | `badge.tsx` | Server | `default`, `secondary`, `muted`, `outline`, `success`, `warning`, `destructive`, `info` |
+| `Separator` | `separator.tsx` | Server | Horizontal/vertical, decorative or semantic |
+| `Skeleton` | `skeleton.tsx` | Server | `animate-pulse motion-reduce:animate-none` |
+| `MobileNavDrawer` | `mobile-nav-drawer.tsx` | Client | Accessible `@base-ui/react/dialog` drawer: 44×44 touch targets, focus trap, Escape close, scroll lock, reduced-motion safe |
 
 ---
 
-## 7. Motion & Elevation
+## 6. Responsive, Motion & Accessibility Rules
 
-Keep motion subtle and fast. Respect `prefers-reduced-motion`.
-
-- **Micro:** `duration-150 ease-in-out` (Hover/focus transitions)
-- **Macro:** `duration-200 ease-out` (Dialogs/popovers sliding in)
-
-### Shadows & Elevation
-
-Use shadows, borders and surface contrast according to the approved theme.
-For dark themes, prefer subtle borders and surface differentiation where shadows provide insufficient contrast.
-Respect reduced-motion preferences.
-Do not introduce animations or decorative effects that reduce usability or materially affect performance.
+- **Mobile-first breakpoints:** default (`< 768px`), `md:` (`≥ 768px`), `lg:` (`≥ 1024px`), `xl:` (`≥ 1280px`).
+- **Touch targets:** Interactive mobile controls aim for `40–44px` minimum height (`h-11` inputs/selects/CTAs on mobile, `min-h-[44px] min-w-[44px]` drawer trigger & close buttons).
+- **Horizontal overflow:** `overflow-x: clip` on `body`; fluid grids & wrapped toolbars.
+- **Reduced motion:** Global `@media (prefers-reduced-motion: reduce)` rule in `globals.css` plus `motion-reduce:` Tailwind utilities disable animations/transitions cleanly.
+- **Keyboard & focus:** All interactive primitives display `focus-visible:ring-2 ring-ring` with luminance-verified ring color.
+- **Showcase protection:** `/design-system` returns `404` in production (`NODE_ENV === "production"`) and emits `noindex, nofollow` in development.
 
 ---
 
-## 8. Data States (Loading / Empty / Error)
+## 7. AI Implementation Checklist
 
-Every data-driven page MUST account for:
+Before implementing public website UI:
 
-- **Loading** → Use Skeletons (page level) or Spinners (inline actions)
-- **Empty** → Icon + Description + Primary Action to create
-- **Error** → Description of what failed + Recovery Action
-
----
-
-## 9. AI Implementation Rule
-
-Before implementing UI, the AI must:
-
-1. Read this DESIGN.md.
-2. Identify the approved application type and design configuration.
-3. Check existing project components.
-4. Check applicable design references.
-5. Reuse approved UI primitives and semantic tokens.
-6. Apply relevant responsive and mobile transformation rules.
-7. Verify all supported themes and branding configurations.
-8. Verify accessibility and interaction states.
-
-Do not introduce unsupported themes, layouts, fonts or visual patterns.
-
-Project-specific design decisions take precedence over default design examples.
-
-If documentation and code disagree, identify the difference and resolve it; do not silently overwrite either.
+1. Reuse `Container`, `Section`, `SectionHeading`, `ResponsiveGrid`, and `src/components/ui/*`.
+2. Apply institute branding solely via `buildBrandStyle(appearance)` + `getFontClassName(font)` + `data-appearance` / `data-font`.
+3. Never hardcode brand colors, invent unsupported appearance fields, inject raw CSS, or add `next-themes`.
+4. Keep components Server Components by default; mark `'use client'` only where interaction requires it.
+5. Verify mobile/tablet/desktop layout, keyboard focus, contrast, and reduced-motion behavior.

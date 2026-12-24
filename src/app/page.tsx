@@ -1,73 +1,106 @@
+import Link from "next/link";
 import { checkBackendHealth } from "@/lib/http";
+import { cn } from "@/lib/utils";
+import { Container } from "@/components/common/container";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 
 export const dynamic = "force-dynamic";
 
-const foundationChecks = [
-  { label: "Framework", value: "Next.js App Router (Server Components default)" },
-  { label: "Language & Styling", value: "TypeScript (strict) + Tailwind CSS v4" },
-  { label: "Caching Posture", value: "Explicit no-store (tenant-safe default)" },
-  { label: "Design System", value: "Pending BOOT-03 — Design System" },
+const bootstrapChecks = [
+  { label: "Stage 1 — Project Understanding", value: "Completed" },
+  { label: "Stage 2 — Project / Code Setup", value: "Completed" },
+  { label: "Stage 3 — Design System", value: "Configured" },
+  { label: "Caching Posture", value: "Explicit no-store" },
 ];
 
 export default async function FoundationStatusPage() {
   const health = await checkBackendHealth();
+  const showDevShowcase = process.env.NODE_ENV !== "production";
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16">
-      <div className="rounded-lg border border-border bg-background p-8">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          Temporary Foundation Screen · BOOT-02
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-          StudentConnect Website
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Shared multi-tenant public website application foundation. Production
-          design tokens, templates, hostname resolution, and public pages are
-          intentionally not implemented yet.
-        </p>
+    <main className="flex min-h-screen items-center bg-surface-tinted py-12">
+      <Container size="narrow">
+        <Card>
+          <CardHeader className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="info">Foundation Preview</Badge>
+              <Badge variant="outline">Not a Production Institute Site</Badge>
+            </div>
+            <CardTitle className="text-2xl md:text-3xl">
+              StudentConnect Website
+            </CardTitle>
+            <CardDescription className="text-base">
+              Shared multi-tenant public website foundation. Production
+              templates, hostname resolution, and institute pages will be built
+              in upcoming feature stages.
+            </CardDescription>
+          </CardHeader>
 
-        <section className="mt-8" aria-labelledby="backend-status-heading">
-          <h2 id="backend-status-heading" className="text-sm font-medium">
-            Backend Connectivity
-          </h2>
-          <div className="mt-3 flex items-center justify-between gap-4 rounded-md border border-border bg-muted px-4 py-3 text-sm">
-            <span className="font-medium">GET /health</span>
-            {health.ok ? (
-              <span className="font-medium text-green-700">
-                Connected ({health.latencyMs} ms)
-              </span>
-            ) : (
-              <span className="font-medium text-red-700">
-                Unavailable ({health.code})
-              </span>
-            )}
-          </div>
-          {!health.ok ? (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Ensure BACKEND_API_BASE_URL is set in .env.local and the
-              StudentConnect backend is running.
-            </p>
-          ) : null}
-        </section>
-
-        <section className="mt-8" aria-labelledby="foundation-checks-heading">
-          <h2 id="foundation-checks-heading" className="text-sm font-medium">
-            Foundation Configuration
-          </h2>
-          <dl className="mt-3 divide-y divide-border rounded-md border border-border">
-            {foundationChecks.map((item) => (
-              <div
-                key={item.label}
-                className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
-              >
-                <dt className="text-muted-foreground">{item.label}</dt>
-                <dd className="font-medium">{item.value}</dd>
+          <CardContent className="space-y-6">
+            <section aria-labelledby="backend-status-heading" className="space-y-2.5">
+              <h2 id="backend-status-heading" className="text-sm font-semibold">
+                Backend Connectivity
+              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-control)] border border-border bg-muted px-4 py-3 text-sm">
+                <span className="font-medium">GET /health</span>
+                {health.ok ? (
+                  <Badge variant="success">
+                    Connected ({health.latencyMs} ms)
+                  </Badge>
+                ) : (
+                  <Badge variant="destructive">
+                    Unavailable ({health.code})
+                  </Badge>
+                )}
               </div>
-            ))}
-          </dl>
-        </section>
-      </div>
+            </section>
+
+            <Separator />
+
+            <section aria-labelledby="bootstrap-checks-heading" className="space-y-2.5">
+              <h2 id="bootstrap-checks-heading" className="text-sm font-semibold">
+                Bootstrap Status
+              </h2>
+              <dl className="divide-y divide-border rounded-[var(--radius-control)] border border-border">
+                {bootstrapChecks.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex flex-col gap-1 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <dt className="text-muted-foreground">{item.label}</dt>
+                    <dd className="font-medium">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </CardContent>
+
+          {showDevShowcase ? (
+            <CardFooter className="flex-wrap justify-between border-t border-border pt-6">
+              <p className="text-xs text-muted-foreground">
+                Development mode only — internal showcase is disabled in
+                production.
+              </p>
+              <Link
+                href="/design-system"
+                className={cn(buttonVariants({ variant: "default" }))}
+              >
+                Open Design System Showcase
+              </Link>
+            </CardFooter>
+          ) : null}
+        </Card>
+      </Container>
     </main>
   );
 }

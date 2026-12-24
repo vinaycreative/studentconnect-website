@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { getFontClassName } from "@/lib/fonts";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "StudentConnect Website",
@@ -23,7 +17,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${getFontClassName("modern-sans")} h-full antialiased`}
+      data-font="modern-sans"
+      data-appearance="clean"
+    >
       <body className="min-h-full bg-background font-sans text-foreground">
         {children}
       </body>

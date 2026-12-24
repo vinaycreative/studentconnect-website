@@ -14,6 +14,31 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## Design System (BOOT-03) — 2026-12-24
+
+**Feature**
+
+- `N/A` (Bootstrap Stage 3 — Design System)
+
+**Built**
+
+- Installed minimal UI foundation dependencies: `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, and `@base-ui/react` (for accessible `MobileNavDrawer` focus trap/dialog semantics).
+- Updated `docs/DESIGN.md` with semantic tokens, backend-aligned branding contract, appearance option modifiers (`clean`, `warm`, `bold`), font registry (`modern-sans`, `classic-serif`, `geometric-sans`), layout rules, UI primitive catalog, and accessibility/reduced-motion rules.
+- Implemented `src/lib/utils.ts` (`cn`), `src/lib/branding.ts` (Zod validation + WCAG 2.1 luminance/contrast ink & focus-ring fallback + `buildBrandStyle`), `src/lib/branding.test.ts` (6 tests), and `src/lib/fonts.ts` (`Inter` preloaded; `Lora` and `Plus Jakarta Sans` with `preload: false`).
+- Expanded `src/app/globals.css` with semantic surface/brand/status tokens, `[data-appearance]` & `[data-font]` selectors, `overflow-x: clip`, and `prefers-reduced-motion: reduce` guard; updated `src/app/layout.tsx` to use the font registry.
+- Added layout primitives (`src/components/common/container.tsx`, `section.tsx`) and 11 UI primitives (`src/components/ui/button.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx`, `checkbox.tsx`, `label.tsx`, `card.tsx`, `badge.tsx`, `separator.tsx`, `skeleton.tsx`, `mobile-nav-drawer.tsx`).
+- Added dev-only showcase at `src/app/design-system/page.tsx` (`src/components/design-system/design-system-showcase.tsx`, returning generic HTTP `404` when `NODE_ENV === "production"`, `noindex, nofollow` in dev) with 4 fictional branding fixtures including a light-primary contrast stress test.
+- Upgraded temporary foundation preview (`src/app/page.tsx`) to reuse the new primitives and show the dev-only showcase link exclusively outside production.
+- Verified `npm test` (17/17), `npm run typecheck`, `npm run lint`, `npm run build`, prod `/design-system` HTTP `404` & `/` omitting showcase link, dev `:3002/design-system` HTTP `200` with `noindex, nofollow` & all 4 fixtures, and single preloaded font (`Inter` only) on `/`.
+
+**Decisions**
+
+- → `DECISIONS.md` `[006]` (Public branding & appearance strategy, no theme switcher)
+
+**Known bugs**
+
+- Interactive Chrome visual/click/keyboard check of `/design-system` was blocked because `DevToolsActivePort` was missing in the local Chrome profile; manual spot-check recommended.
+
 ## Foundation (BOOT-02) — 2026-12-24
 
 **Feature**

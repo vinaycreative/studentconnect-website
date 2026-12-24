@@ -6,21 +6,22 @@
 
 ## Workflow Status
 
-- **Foundation:** READY (Stage 2 `BOOT-02` complete and verified; `src/` layout, `zod@^4.6.7`, env/HTTP helpers, `no-store` config, tests, typecheck, lint, build, and live `/health` check pass)
-- **Architecture:** READY (Documented in `docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
-- **Design System:** NOT READY (Next stage: `BOOT-03 — Design System`; `docs/DESIGN.md` still template defaults)
-- **Current Task:** BOOT-02 — Project / Code Setup (Complete)
+- **Foundation:** READY (`BOOT-02` complete and verified)
+- **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
+- **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
+- **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
+- **Current Task:** BOOT-03 — Design System (Complete)
 - **Base Branch:** `main` (`dev` branch also exists)
 - **Active Branch:** `setup`
-- **Current Phase:** Stage 2 (`Project / Code Setup`) complete — ready for `BOOT-03 — Design System`
-- **Human Approval Required:** NO (Stage 2 verified; stop before starting `BOOT-03` until requested)
-- **Blocked:** NO hard blocker for `BOOT-03`; feature-specific open decisions remain tracked below
+- **Current Phase:** Bootstrap complete — ready for feature development (`WEB-FE-01`)
+- **Human Approval Required:** NO (awaiting next user request; do not start `WEB-FE-01` automatically)
+- **Blocked:** NO blocker for `WEB-FE-01`; interactive Chrome browser check unavailable (`DevToolsActivePort` missing)
 
 ## Foundation
 
 **Status:** Ready
 
-Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`strict: true`, `@/* -> ./src/*`, `allowImportingTsExtensions: true`), Tailwind CSS `4.3.3`, ESLint `^10`, `zod@^4.6.7`, `.env.example`, server-side `src/lib/env.ts` and native-`fetch` `src/lib/http.ts` (`cache: 'no-store'`), minimal `src/app/layout.tsx`, `src/app/globals.css`, generic `src/app/not-found.tsx`, and temporary `noindex` dynamic foundation screen `src/app/page.tsx`. No Axios, TanStack Query, Zustand, Redux, `next-themes`, Prisma, or Supabase client installed.
+Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`strict: true`, `@/* -> ./src/*`, `allowImportingTsExtensions: true`), Tailwind CSS `4.3.3`, ESLint `^10`, `zod@^4.6.7`, `lucide-react`, `class-variance-authority`, `clsx`, `tailwind-merge`, `@base-ui/react`. Server-only `src/lib/env.ts` & `src/lib/http.ts` (`cache: 'no-store'`), runtime branding/WCAG contrast engine (`src/lib/branding.ts`), lazy-preloaded font registry (`src/lib/fonts.ts`), layout primitives (`src/components/common/*`), 11 UI primitives (`src/components/ui/*`), temporary foundation preview (`src/app/page.tsx`), generic `src/app/not-found.tsx`, and dev-only showcase (`src/app/design-system/page.tsx`, returns `404` in production).
 
 ## What's Done / In Progress / Next
 
@@ -28,8 +29,8 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | --- | --- | --- | --- | --- |
 | BOOT-01 — Project Understanding | Completed | `setup` | `docs/PROJECT.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` | Populated from prompt + verified `studentconnect-backend` & `studentconnect-crm` source. |
 | BOOT-02 — Project / Code Setup | Completed | `setup` | `docs/ARCHITECTURE.md`, `docs/CHANGELOG.md` | `src/` layout, `zod@^4.6.7`, `no-store` Next config, `env.ts`, `http.ts`, 11/11 tests, typecheck, lint, build & live `/health` pass. |
-| BOOT-03 — Design System | Planned | `setup` | `docs/DESIGN.md` | Next stage: configure tokens for `modern` template, font registry, contrast safeguards, dev-only showcase. |
-| WEB-FE-01 — Public API Documentation Synchronization | Planned | — | — | Likely first feature after `PROJECT READY`. |
+| BOOT-03 — Design System | Completed (Build/HTTP/Unit Verified; Interactive Browser Check Pending) | `setup` | `docs/DESIGN.md`, `docs/CHANGELOG.md` | Branding tokens, WCAG contrast engine, 3-font registry (Inter-only preload), 2 layout + 11 UI primitives, dev-only `/design-system` (404 in prod). 17/17 tests, typecheck, lint, build pass. |
+| WEB-FE-01 — Public API Documentation Synchronization | Planned | — | — | **Next feature** after `PROJECT READY`. |
 | WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability | Planned | — | — | Trusted resolve, canonical redirects, fail-closed 404. |
 | WEB-FE-03 — Website Template, Branding, Header & Footer | Planned | — | — | `modern` template, tokens, header/nav/footer. |
 | WEB-FE-04 — Homepage & Dynamic Section Rendering | Planned | — | — | 10 backend-supported sections in published order/variants. |
@@ -42,27 +43,27 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 
 ## Current Focus
 
-`BOOT-02 — Project / Code Setup` is complete and verified on branch `setup`.
+`BOOT-03 — Design System` is complete on branch `setup`. All three bootstrap stages are complete (`PROJECT READY`).
 
 ## Next
 
-Start **`BOOT-03 — Design System`** when requested (configure `docs/DESIGN.md`, semantic branding tokens, approved font registry, and dev-only showcase).
+1. Optionally spot-check `http://localhost:3002/design-system` visually across mobile (390px) and desktop (1280px) viewports, fixture switching, and `MobileNavDrawer` Escape/focus behavior.
+2. Start **`WEB-FE-01 — Public API Documentation Synchronization`** on a feature branch when requested.
 
 ## Do NOT Touch / Already Locked
 
 - `docs/WORKFLOW.md`, `docs/AI_RULES.md`, `docs/features/_TEMPLATE.md` (protected workflow files)
 - `studentconnect-backend` and `studentconnect-crm` repositories (read-only during this project)
 - Approved architecture decisions in `docs/DECISIONS.md` (`[001]`–`[007]`)
-- `docs/DESIGN.md` (untouched until `BOOT-03 — Design System`)
 
 ## Blockers & Open Decisions
 
-None block `BOOT-03 — Design System`. Feature-stage decisions remain open:
-
-1. **Before `WEB-FE-02` — Local multi-tenant hostname testing:** Confirm local hostname workflow (e.g., `*.localhost:3000` + backend `WEBSITE_BASE_DOMAIN`).
-2. **Before `WEB-FE-03` / `WEB-FE-04` — Media delivery:** `next.config.ts` currently sets `images: { unoptimized: true }` as the safe revocation-preserving default; confirm whether to keep plain `<img>` / `unoptimized` or add a `no-store` streaming proxy Route Handler.
-3. **Before `WEB-FE-05` / `WEB-FE-06` — Privacy route (`/privacy`) & Student Portal URL:** Backend exposes `footer.privacy_link_enabled` + `privacy.sections[]` (required for enquiries) with no `/privacy` in the approved route list; `header.show_student_portal_link` has no URL in the public API response.
-4. **Before `WEB-FE-06` — Enquiry/media proxy vs backend CORS + rate-limit IP:** Backend `/v1/public/websites` uses static `CORS_ORIGINS` (empty by default). Proxying via Next.js solves CORS but concentrates visitors behind the Next.js server IP against backend `req.ip` rate limiters (`120/min` content, `60/min` media, `30/min` IP enquiry, `15/min` site enquiry).
-5. **Before `WEB-FE-08` — Cross-app CRM preview auth:** Backend `GET /v1/institutes/:instituteId/website/preview` requires institute bearer auth and returns 60s signed storage URLs; no cross-origin preview ticket/token endpoint exists yet.
-6. **Before `WEB-FE-09` — Production infra (`WEB-BE-12` prereq):** Shared Vercel project, `*.studentconnect.com` wildcard DNS/TLS, and backend Vercel credentials are unverified. Minor backend note: `GET /v1/public/websites/resolve` omits `Cache-Control: no-store` (frontend still passes `cache: 'no-store'`).
-7. **Doc drift noted (informational):** `studentconnect-crm/docs/STATE.md` contains a stale note calling mobile/phone optional; actual backend `websitePublicEnquirySchema` strictly requires `phone` (7–15 digits).
+- **Verification note (non-blocking):** Interactive Chrome browser check of `/design-system` could not connect (`DevToolsActivePort` missing). Automated tests, TypeScript, ESLint, production build, dev SSR, prod 404 guard, and Inter-only font preload all passed.
+- **Feature-stage open decisions:**
+  1. **Before `WEB-FE-02` — Local multi-tenant hostname testing:** Confirm local hostname workflow (e.g., `*.localhost:3000` + backend `WEBSITE_BASE_DOMAIN`).
+  2. **Before `WEB-FE-03` / `WEB-FE-04` — Media delivery:** `next.config.ts` sets `images: { unoptimized: true }` as the safe revocation-preserving default; confirm plain `<img>` / `unoptimized` vs `no-store` streaming proxy Route Handler.
+  3. **Before `WEB-FE-05` / `WEB-FE-06` — Privacy route (`/privacy`) & Student Portal URL:** Backend exposes `footer.privacy_link_enabled` + `privacy.sections[]` (required for enquiries) with no `/privacy` in the approved route list; `header.show_student_portal_link` has no URL in the public API response.
+  4. **Before `WEB-FE-06` — Enquiry/media proxy vs backend CORS + rate-limit IP:** Backend `/v1/public/websites` uses static `CORS_ORIGINS` (empty by default). Proxying via Next.js solves CORS but concentrates visitors behind the Next.js server IP against backend `req.ip` rate limiters.
+  5. **Before `WEB-FE-08` — Cross-app CRM preview auth:** Backend `GET /v1/institutes/:instituteId/website/preview` requires institute bearer auth and returns 60s signed storage URLs; no cross-origin preview ticket/token endpoint exists yet.
+  6. **Before `WEB-FE-09` — Production infra (`WEB-BE-12` prereq):** Shared Vercel project, `*.studentconnect.com` wildcard DNS/TLS, and backend Vercel credentials are unverified. Minor backend note: `GET /v1/public/websites/resolve` omits `Cache-Control: no-store`.
+  7. **Doc drift noted (informational):** `studentconnect-crm/docs/STATE.md` contains a stale note calling mobile/phone optional; actual backend `websitePublicEnquirySchema` strictly requires `phone` (7–15 digits).
