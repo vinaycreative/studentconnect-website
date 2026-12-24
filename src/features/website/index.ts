@@ -1,9 +1,22 @@
 export {
+  fetchPublicCourse,
+  fetchPublicCourses,
   fetchPublicPage,
   fetchPublicWebsiteConfig,
   resolveWebsiteByHostname,
+  type FetchPublicCoursesOptions,
   type ResolveWebsiteOptions,
 } from "./api.ts";
+export {
+  coursePaginationSchema,
+  courseSlugSchema,
+  publicCourseCatalogSchema,
+  publicCourseDetailSchema,
+  type PublicCourseCatalogLookupResult,
+  type PublicCourseCatalogPayload,
+  type PublicCourseDetailLookupResult,
+  type PublicCoursePagination,
+} from "./course.schema.ts";
 export {
   buildCanonicalRedirectUrl,
   isValidNormalizedHostname,
@@ -33,6 +46,8 @@ export {
 export {
   enforceWebsiteRouteResolution,
   getCurrentWebsiteResolution,
+  lookupPublicCourse,
+  lookupPublicCourses,
   lookupPublicPage,
   resolvePublicWebsiteShell,
   resolveWebsiteForRoute,

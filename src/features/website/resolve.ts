@@ -3,10 +3,16 @@ import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import { assertServerRuntime } from "../../lib/env.ts";
 import {
+  fetchPublicCourse,
+  fetchPublicCourses,
   fetchPublicPage,
   fetchPublicWebsiteConfig,
   resolveWebsiteByHostname,
 } from "./api.ts";
+import type {
+  PublicCourseCatalogLookupResult,
+  PublicCourseDetailLookupResult,
+} from "./course.schema.ts";
 import {
   buildCanonicalRedirectUrl,
   readTrustedRequestHost,
@@ -63,6 +69,33 @@ export const lookupPublicPage = cache(
   async (slug: string, page: PublicPageId): Promise<PublicPageLookupResult> => {
     assertServerRuntime("src/features/website/resolve.ts");
     return fetchPublicPage(slug, page);
+  }
+);
+
+/**
+ * Request-scoped (single render pass) published course catalog fetch deduplicated via React `cache()`.
+ */
+export const lookupPublicCourses = cache(
+  async (
+    slug: string,
+    limit: number,
+    offset: number
+  ): Promise<PublicCourseCatalogLookupResult> => {
+    assertServerRuntime("src/features/website/resolve.ts");
+    return fetchPublicCourses(slug, { limit, offset });
+  }
+);
+
+/**
+ * Request-scoped (single render pass) published course detail fetch deduplicated via React `cache()`.
+ */
+export const lookupPublicCourse = cache(
+  async (
+    slug: string,
+    courseSlug: string
+  ): Promise<PublicCourseDetailLookupResult> => {
+    assertServerRuntime("src/features/website/resolve.ts");
+    return fetchPublicCourse(slug, courseSlug);
   }
 );
 

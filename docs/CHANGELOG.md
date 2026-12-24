@@ -14,6 +14,30 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-05 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-05-public-pages.md`
+
+**Built**
+
+- Added `courseSlugSchema`, `publicCourseCatalogSchema`, `publicCourseDetailSchema` (`src/features/website/course.schema.ts`), `fetchPublicCourses()` and `fetchPublicCourse()` (`src/features/website/api.ts`, `cache: 'no-store'`, echoed course slug mismatch fail-closed check), and request-scoped `lookupPublicCourses()` / `lookupPublicCourse()` (`resolve.ts`).
+- Extracted shared `<CourseCard />` (`src/templates/modern/sections/course-card.tsx`) reused by homepage `FeaturedCoursesSection` and `/courses` catalog; added shared `<PageHeader />` (`src/templates/modern/page-header.tsx`) with breadcrumbs.
+- Added pure view components (`src/templates/modern/views/`): `CourseCatalogView` (paginated `limit=12`, graceful empty state), `CourseDetailView` (duration, eligibility, highlights, cover image, `hidden`/`starting_from`/`fixed` price modes, friendly resolved branch names, contextual `/contact?course=...` CTA), and `ContactDetailsBand`.
+- Implemented all six approved public routes as thin dynamic Server Components: `src/app/about/page.tsx`, `src/app/courses/page.tsx`, `src/app/courses/[slug]/page.tsx`, `src/app/faculty/page.tsx`, `src/app/achievements/page.tsx`, and `src/app/contact/page.tsx`.
+- Added unit tests (`src/features/website/course.test.ts`) and updated `package.json` test script (57/57 pass).
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Enquiry form submission belongs to `WEB-FE-06`; no fake `<form>` is rendered on `/contact`.
+- Interactive browser visual/keyboard check across viewports was not run in this session.
+
 ## WEB-FE-04 — 2026-12-24
 
 **Feature**

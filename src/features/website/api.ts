@@ -1,5 +1,12 @@
 import { BackendApiError, backendRequest } from "../../lib/http.ts";
 import { normalizeHostnameValue } from "./hostname.ts";
+import {
+  courseSlugSchema,
+  publicCourseCatalogSchema,
+  publicCourseDetailSchema,
+  type PublicCourseCatalogLookupResult,
+  type PublicCourseDetailLookupResult,
+} from "./course.schema.ts";
 import { publicPagePayloadSchema } from "./page.schema.ts";
 import type { PublicPageLookupResult } from "./page.types.ts";
 import {
@@ -233,6 +240,142 @@ export async function fetchPublicPage(
       slug: safeSlug,
       page,
       errorCode: "PAGE_FETCH_ERROR",
+    };
+  }
+}
+
+export interface FetchPublicCoursesOptions extends ResolveWebsiteOptions {
+  limit?: number;
+  offset?: number;
+}
+
+/**
+ * Fetches eligible published courses (`GET /v1/public/websites/:slug/courses`)
+ * via `backendRequest()` (`cache: 'no-store'`).
+ */
+export async function fetchPublicCourses(
+  slug: string,
+  options: FetchPublicCoursesOptions = {}
+): Promise<PublicCourseCatalogLookupResult> {
+  const parsedSlug = websiteSlugSchema.safeParse(slug);
+  if (!parsedSlug.success) {
+    return { status: "not_found", slug };
+  }
+
+  const safeSlug = parsedSlug.data;
+  const limit = Math.min(50, Math.max(1, Math.trunc(options.limit ?? 12)));
+  const offset = Math.min(100_000, Math.max(0, Math.trunc(options.offset ?? 0)));
+
+  try {
+    const data = await backendRequest(
+      `/v1/public/websites/${encodeURIComponent(safeSlug)}/courses`,
+      {
+        query: { limit, offset },
+        schema: publicCourseCatalogSchema,
+        baseUrl: options.baseUrl,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+      }
+    );
+
+    return { status: "available", data };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      if (error.status === 404) {
+        return { status: "not_found", slug: safeSlug };
+      }
+
+      if (
+        error.status === 403 ||
+        error.status === 410 ||
+        error.code === "WEBSITE_UNAVAILABLE" ||
+        error.code === "INSTITUTE_UNAVAILABLE"
+      ) {
+        return { status: "unavailable", slug: safeSlug };
+      }
+
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        errorCode: error.code,
+      };
+    }
+
+    return {
+      status: "service_error",
+      slug: safeSlug,
+      errorCode: "COURSES_FETCH_ERROR",
+    };
+  }
+}
+
+/**
+ * Fetches a single eligible published course (`GET /v1/public/websites/:slug/courses/:courseSlug`)
+ * via `backendRequest()` (`cache: 'no-store'`), verifying the echoed course slug matches.
+ */
+export async function fetchPublicCourse(
+  slug: string,
+  courseSlug: string,
+  options: ResolveWebsiteOptions = {}
+): Promise<PublicCourseDetailLookupResult> {
+  const parsedSlug = websiteSlugSchema.safeParse(slug);
+  const parsedCourseSlug = courseSlugSchema.safeParse(courseSlug);
+  if (!parsedSlug.success || !parsedCourseSlug.success) {
+    return { status: "not_found", slug, courseSlug };
+  }
+
+  const safeSlug = parsedSlug.data;
+  const safeCourseSlug = parsedCourseSlug.data;
+
+  try {
+    const data = await backendRequest(
+      `/v1/public/websites/${encodeURIComponent(safeSlug)}/courses/${encodeURIComponent(safeCourseSlug)}`,
+      {
+        schema: publicCourseDetailSchema,
+        baseUrl: options.baseUrl,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+      }
+    );
+
+    if (data.course.slug !== safeCourseSlug) {
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        courseSlug: safeCourseSlug,
+        errorCode: "PUBLIC_COURSE_MISMATCH",
+      };
+    }
+
+    return { status: "available", course: data.course };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      if (error.status === 404) {
+        return { status: "not_found", slug: safeSlug, courseSlug: safeCourseSlug };
+      }
+
+      if (
+        error.status === 403 ||
+        error.status === 410 ||
+        error.code === "WEBSITE_UNAVAILABLE" ||
+        error.code === "INSTITUTE_UNAVAILABLE"
+      ) {
+        return { status: "unavailable", slug: safeSlug, courseSlug: safeCourseSlug };
+      }
+
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        courseSlug: safeCourseSlug,
+        errorCode: error.code,
+      };
+    }
+
+    return {
+      status: "service_error",
+      slug: safeSlug,
+      courseSlug: safeCourseSlug,
+      errorCode: "COURSE_FETCH_ERROR",
     };
   }
 }
