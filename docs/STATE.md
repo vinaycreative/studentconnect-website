@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data (Complete, uncommitted)
+- **Current Task:** WEB-FE-08 — Secure Draft Preview Rendering (Blocked — awaiting backend preview-session contract approval)
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-07-seo-metadata`
-- **Current Phase:** Feature development — WEB-FE-07 complete (uncommitted per user instruction); ready for WEB-FE-08
-- **Human Approval Required:** NO
-- **Blocked:** No WEB-FE-07 blocker; existing WEB-FE-08 preview-auth decision remains open
+- **Active Branch:** `feature/web-fe-08-draft-preview`
+- **Current Phase:** Feature development — WEB-FE-08 contract audit complete; blocked pending human approval of minimal backend preview-session & draft-media endpoints
+- **Human Approval Required:** YES (cross-app preview-session & draft-asset streaming contract in `studentconnect-backend`)
+- **Blocked:** YES — `WEB-FE-08` / `WEB-CRM-11` require approved preview-session exchange, draft asset proxy, and `CRM_PREVIEW_ALLOWED_ORIGINS` frame-ancestors policy (`WEB-FE-09` public deployment is NOT blocked)
 
 ## Foundation
 
@@ -36,18 +36,18 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | WEB-FE-04 — Homepage & Dynamic Section Rendering | Completed | `feature/web-fe-04-homepage-sections` | `docs/features/web-fe-04-homepage-sections.md` | Public page schema/API (`no-store`), pure `SectionRenderer` covering all 10 section types, variants, carousel, safe filtering, unsupported-section skipping. Merged to `features/website` (`05514fc`). |
 | WEB-FE-05 — Public Pages, Course Catalog & Course Details | Completed | `feature/web-fe-05-public-pages` | `docs/features/web-fe-05-public-pages.md` | `/about`, `/courses` (paginated), `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`, shared `CourseCard` & `PageHeader`, course APIs (`no-store`). Merged to `features/website` (`9047fee`). |
 | WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Completed | `feature/web-fe-06-admission-enquiry` | `docs/features/web-fe-06-admission-enquiry.md` | Same-origin `POST /api/enquiries`, reusable `<AdmissionEnquiryForm />`, consent/privacy, non-PII attribution, honeypot, idempotency, floating/mobile contact bar. Merged to `features/website` (`c8ffe4a`). |
-| WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Completed (uncommitted) | `feature/web-fe-07-seo-metadata` | `docs/features/web-fe-07-seo-metadata.md` | Dynamic `generateMetadata()`, canonicals, OG/Twitter, favicon (starter icon removed), Google verification, `/sitemap.xml`, `/robots.txt`, XSS-safe JSON-LD. 72/72 tests + E2E stub/live pass. |
-| WEB-FE-08 — CRM Preview Integration & Visual Parity | Planned | — | — | Needs approved cross-app preview auth contract first. |
+| WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Completed | `feature/web-fe-07-seo-metadata` | `docs/features/web-fe-07-seo-metadata.md` | Dynamic `generateMetadata()`, canonicals, OG/Twitter, favicon (starter icon removed), Google verification, `/sitemap.xml`, `/robots.txt`, XSS-safe JSON-LD. Merged to `features/website` (`2936f7d`). |
+| WEB-FE-08 — CRM Preview Integration & Visual Parity | Blocked | `feature/web-fe-08-draft-preview` | `docs/features/web-fe-08-draft-preview.md` | Contract audit complete. Blocked: missing cross-app preview-session exchange, draft asset streaming endpoint, and `CRM_PREVIEW_ALLOWED_ORIGINS`. Minimal backend proposal & `WEB-CRM-11` contract documented; no insecure workaround implemented. |
 | WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Planned | — | — | Depends on live Vercel wildcard DNS/TLS & backend provider env setup. |
 | WEB-FE-10 — Final End-to-End Integration & Security Verification | Planned | — | — | Full multi-tenant, safety, revocation, enquiry & SEO verification. |
 
 ## Current Focus
 
-`WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data` is complete on `feature/web-fe-07-seo-metadata` (left uncommitted per user instruction).
+`WEB-FE-08 — Secure Draft Preview Rendering` contract discovery is complete on `feature/web-fe-08-draft-preview` (uncommitted per user instruction). Implementation is paused pending approval of the minimal cross-app preview-session and draft-asset backend contract.
 
 ## Next
 
-1. Resolve the open cross-app preview auth contract before starting **`WEB-FE-08 — CRM Preview Integration & Visual Parity`**.
+1. Approve and implement the proposed backend preview-session / draft-asset endpoints to unblock **`WEB-FE-08`** (and **`WEB-CRM-11`**), **or** proceed independently to **`WEB-FE-09 — Vercel Deployment & Custom Domain Integration`** (public website `WEB-FE-01`–`WEB-FE-07` is merged and unblocked).
 
 ## Do NOT Touch / Already Locked
 
