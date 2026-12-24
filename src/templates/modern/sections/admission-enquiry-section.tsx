@@ -1,0 +1,221 @@
+import Link from "next/link";
+import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
+import { Section } from "@/components/common/section";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  buildMailtoHref,
+  buildTelHref,
+  buildWhatsAppHref,
+  PUBLIC_PAGE_ROUTES,
+  type AdmissionEnquirySectionData,
+} from "@/features/website";
+import { cn } from "@/lib/utils";
+import type { SectionRenderContext } from "./format-helpers";
+
+export interface AdmissionEnquirySectionProps {
+  section: AdmissionEnquirySectionData;
+  context: SectionRenderContext;
+  tone: "default" | "tinted";
+}
+
+/**
+ * Renders the published admission enquiry call-to-action composition.
+ * Prepared as a slot for the reusable enquiry form arriving in WEB-FE-06 —
+ * intentionally does NOT render a fake working form or simulated submission state.
+ */
+export function AdmissionEnquirySection({
+  section,
+  context,
+  tone,
+}: AdmissionEnquirySectionProps) {
+  const heading = section.heading?.trim() || "Admissions & Enquiries";
+  const description = section.description?.trim() || null;
+  const ctaLabel = section.cta_label.trim() || "Enquire now";
+  const ctaHref = context.leadGenerationEnabled
+    ? PUBLIC_PAGE_ROUTES.contact
+    : null;
+
+  const phoneHref = context.mobileCallEnabled
+    ? buildTelHref(context.contact.phone)
+    : null;
+  const phoneLabel = phoneHref ? context.contact.phone?.trim() ?? null : null;
+
+  const emailHref = context.emailEnabled
+    ? buildMailtoHref(context.contact.email)
+    : null;
+  const emailLabel = emailHref ? context.contact.email?.trim() ?? null : null;
+
+  const whatsAppHref = context.whatsappEnabled
+    ? buildWhatsAppHref(
+        context.contact.whatsapp_number,
+        context.contact.whatsapp_message
+      )
+    : null;
+
+  const hasDirectContact = Boolean(phoneHref || emailHref || whatsAppHref);
+  if (!ctaHref && !hasDirectContact) {
+    return null;
+  }
+
+  const contactActions = hasDirectContact ? (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {phoneHref && phoneLabel ? (
+        <a
+          href={phoneHref}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "default" }),
+            "min-h-[44px]"
+          )}
+        >
+          <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
+          {phoneLabel}
+        </a>
+      ) : null}
+      {emailHref && emailLabel ? (
+        <a
+          href={emailHref}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "default" }),
+            "min-h-[44px]"
+          )}
+        >
+          <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
+          {emailLabel}
+        </a>
+      ) : null}
+      {whatsAppHref ? (
+        <a
+          href={whatsAppHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            buttonVariants({ variant: "outline", size: "default" }),
+            "min-h-[44px]"
+          )}
+        >
+          <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+          WhatsApp
+        </a>
+      ) : null}
+    </div>
+  ) : null;
+
+  if (section.presentation === "button") {
+    return (
+      <Section
+        tone={tone}
+        spacing="compact"
+        data-section-type="admission_enquiry"
+        data-section-layout={section.layout}
+        data-enquiry-presentation="button"
+      >
+        <div
+          className={cn(
+            "flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between",
+            section.layout === "centered" &&
+              "sm:flex-col sm:text-center"
+          )}
+        >
+          <div className="max-w-xl space-y-1.5">
+            <h2 className="text-2xl font-[var(--heading-weight)] tracking-tight">
+              {heading}
+            </h2>
+            {description ? (
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {ctaHref ? (
+              <Link
+                href={ctaHref}
+                className={cn(
+                  buttonVariants({ variant: "default", size: "lg" }),
+                  "min-h-[44px]"
+                )}
+              >
+                {ctaLabel}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </Section>
+    );
+  }
+
+  return (
+    <Section
+      tone={tone}
+      data-section-type="admission_enquiry"
+      data-section-layout={section.layout}
+      data-enquiry-presentation={section.presentation}
+    >
+      <Card className="overflow-hidden border-primary/20">
+        <CardContent
+          className={cn(
+            "grid gap-8 p-6 sm:p-8 md:p-10",
+            section.presentation === "full" &&
+              "grid-cols-1 items-center lg:grid-cols-12"
+          )}
+        >
+          <div
+            className={cn(
+              "space-y-4",
+              section.presentation === "full" && "lg:col-span-7",
+              section.layout === "centered" &&
+                section.presentation !== "full" &&
+                "mx-auto max-w-2xl text-center"
+            )}
+          >
+            <h2 className="text-2xl font-[var(--heading-weight)] tracking-tight md:text-3xl">
+              {heading}
+            </h2>
+            {description ? (
+              <p className="text-base leading-relaxed text-muted-foreground">
+                {description}
+              </p>
+            ) : null}
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-3 pt-1",
+                section.layout === "centered" &&
+                  section.presentation !== "full" &&
+                  "justify-center"
+              )}
+            >
+              {ctaHref ? (
+                <Link
+                  href={ctaHref}
+                  className={cn(
+                    buttonVariants({ variant: "default", size: "lg" }),
+                    "min-h-[44px]"
+                  )}
+                >
+                  {ctaLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              ) : null}
+              {section.presentation === "compact" ? contactActions : null}
+            </div>
+          </div>
+
+          {section.presentation === "full" ? (
+            <div className="space-y-4 rounded-[var(--radius-card)] border border-border bg-surface-tinted p-6 lg:col-span-5">
+              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                Connect directly
+              </h3>
+              {contactActions ?? (
+                <p className="text-sm text-muted-foreground">
+                  Online admission enquiry submission is coming soon.
+                </p>
+              )}
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+    </Section>
+  );
+}
