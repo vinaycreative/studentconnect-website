@@ -14,6 +14,27 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-08 (Contract Discovery & Blocker Report) — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-08-draft-preview.md`
+
+**Built**
+
+- Audited `studentconnect-backend` draft preview routes (`website-publication.routes.ts`, `website-assets.service.ts`, `website-composition.service.ts`) and `docs/api/website-draft-preview.md`.
+- Documented exact blockers (missing cross-app preview ticket/session exchange contract, 60s signed storage URLs with no preview-session asset streaming endpoint, and missing `CRM_PREVIEW_ALLOWED_ORIGINS` frame-ancestors policy).
+- Documented proposed minimal backend contract, target shared-renderer preview architecture, and `WEB-CRM-11` integration contract.
+- No code modified and no insecure workaround implemented; left uncommitted per user instruction.
+
+**Decisions**
+
+- None (awaiting human approval for cross-app preview auth contract).
+
+**Known bugs / notes**
+
+- `WEB-FE-08` is **Blocked**; `WEB-FE-09` public website deployment is unblocked (`WEB-FE-01`–`WEB-FE-07` merged at `2936f7d`).
+
 ## WEB-FE-07 — 2026-12-24
 
 **Feature**
