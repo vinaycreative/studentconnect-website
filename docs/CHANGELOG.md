@@ -14,6 +14,26 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-10 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-10-final-integration-verification.md`
+
+**Built / Verified**
+
+- Ran 80 automated tests, ESLint, Next.js type generation/typecheck, production build, full and production-only npm audits, plus read-only local production and backend smoke checks. All executed quality gates passed; npm audits reported zero vulnerabilities.
+- Reviewed tenant resolution, cache behavior, public enquiry and media proxies, SEO/JSON-LD, preview safeguards, and deployment configuration. No confirmed in-scope code defect was found.
+- Recorded conditional readiness and outstanding live tenant, CRM preview-session, Vercel, DNS/TLS, browser accessibility, and performance verification requirements. No customer data, enquiries, DNS, backend, or CRM records were changed.
+
+**Decisions**
+
+- None.
+
+**Known bugs / gaps**
+
+- WEB-FE-08 remains fail-closed until backend preview-session exchange and draft-asset streaming are available. Live Vercel/custom-domain and multi-tenant lifecycle checks remain unverified.
+
 ## WEB-FE-09 (Vercel Deployment Preparation & Runbook) — 2026-12-24
 
 **Feature**
