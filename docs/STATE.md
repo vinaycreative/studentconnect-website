@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-09 — Vercel Deployment & Custom Domain Integration (Prep & runbook complete; live Vercel project/DNS/deploy require provider access & approval)
+- **Current Task:** WEB-FE-10 — Final Website Integration & Security Verification (local gates passed; conditional readiness)
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-09-vercel-deployment`
-- **Current Phase:** Deployment preparation — WEB-FE-09 audit, `.env.example`, and deployment runbook complete (uncommitted); no live Vercel deployment performed (CLI/credentials/DNS unavailable)
+- **Active Branch:** `feature/web-fe-10-final-integration-verification`
+- **Current Phase:** Final verification complete — application conditionally ready; live tenant, preview-session, and deployment checks remain blocked by external dependencies
 - **Human Approval Required:** YES (Vercel project creation, `*.studentconnect.com` DNS/nameserver changes, production deployment promotion, and `WEB-FE-08` backend preview-session contract)
-- **Blocked:** PARTIAL — live deployment/TLS/wildcard DNS/custom domain verification require Vercel & DNS access; live `WEB-FE-08` CRM preview requires backend preview-session exchange & draft asset streaming
+- **Blocked:** PARTIAL — live deployment/TLS/wildcard DNS/custom-domain and multi-institute lifecycle checks require Vercel/DNS access and isolated published test institutes; `WEB-FE-08` / WEB-CRM-11 preview requires backend preview-session exchange and draft-asset streaming
 
 ## Foundation
 
@@ -39,16 +39,16 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Completed | `feature/web-fe-07-seo-metadata` | `docs/features/web-fe-07-seo-metadata.md` | Dynamic `generateMetadata()`, canonicals, OG/Twitter, favicon (starter icon removed), Google verification, `/sitemap.xml`, `/robots.txt`, XSS-safe JSON-LD. Merged to `features/website` (`2936f7d`). |
 | WEB-FE-08 — CRM Preview Integration & Visual Parity | Partial (Foundation Done; Live Auth Blocked) | `feature/web-fe-08-draft-preview` | `docs/features/web-fe-08-draft-preview.md` | Built `src/features/preview/` adapter/API/fail-closed auth, minimal `previewMode` guards, `/preview` routes, scoped headers, and `Disallow: /preview/`. Merged to `features/website` (`2daff96`). Live CRM launch blocked on backend session exchange & draft asset streaming. |
 | WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Partial (Prep & Local Prod Audit Done; Live Infra Pending) | `feature/web-fe-09-vercel-deployment` | `docs/features/web-fe-09-vercel-deployment.md` | Audited all 15 `force-dynamic` routes, env hygiene, zero `NEXT_PUBLIC_`/`VERCEL_` leaks, backend `vercel-client.ts`, wildcard DNS & custom domain checklist. `vercel` CLI/project absent; no remote deploy performed. |
-| WEB-FE-10 — Final End-to-End Integration & Security Verification | Planned | — | — | Full multi-tenant, safety, revocation, enquiry & SEO verification. |
+| WEB-FE-10 — Final End-to-End Integration & Security Verification | Complete — CONDITIONALLY READY | `feature/web-fe-10-final-integration-verification` | `docs/features/web-fe-10-final-integration-verification.md` | 80/80 tests, lint, typecheck, production build and npm audits pass; local production fail-closed checks pass. No published test tenants, Vercel project/DNS, or preview-session endpoints available for live verification. |
 
 ## Current Focus
 
-`WEB-FE-09 — Vercel Deployment & Custom Domain Integration` preparation, config audit, `.env.example` documentation, local production-build/header verification, and deployment runbook are complete on `feature/web-fe-09-vercel-deployment` (uncommitted per user instruction). Live Vercel deployment, wildcard DNS, and TLS verification await Vercel account/CLI access and explicit approval.
+`WEB-FE-10 — Final Website Integration & Security Verification` is complete with conditional readiness on `feature/web-fe-10-final-integration-verification`. The verification report records test evidence and live checks blocked on tenant fixtures, backend preview-session contracts, and Vercel/DNS access.
 
 ## Next
 
-1. Provision the shared Vercel project, configure env vars, attach `*.studentconnect.com`, and execute live smoke checks to finish **`WEB-FE-09`**, then proceed to **`WEB-FE-10 — Final End-to-End Integration & Security Verification`**.
-2. In parallel, approve and implement the backend preview-session / draft-asset endpoints to unblock live **`WEB-FE-08`** / **`WEB-CRM-11`** preview.
+1. Provision the shared Vercel project and authorized isolated test institutes, then complete the live tenant, domain, enquiry, responsive, and performance checks listed in the WEB-FE-10 report.
+2. Approve and implement the backend preview-session and draft-asset contracts, then complete **`WEB-CRM-11 — Production Website Preview Integration`**. WEB-CRM-11 is not complete.
 
 ## Do NOT Touch / Already Locked
 
