@@ -55,7 +55,7 @@ const lookupCurrentWebsite = cache(async (): Promise<{
 /**
  * Request-scoped (single render pass) published global config fetch deduplicated via React `cache()`.
  */
-const lookupPublicWebsiteConfig = cache(
+export const lookupPublicWebsiteConfig = cache(
   async (slug: string): Promise<WebsiteConfigLookupResult> => {
     assertServerRuntime("src/features/website/resolve.ts");
     return fetchPublicWebsiteConfig(slug);
