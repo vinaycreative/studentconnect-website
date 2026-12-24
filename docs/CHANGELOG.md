@@ -14,6 +14,31 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-04 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-04-homepage-sections.md`
+
+**Built**
+
+- Added public page types/schemas (`src/features/website/page.types.ts`, `page.schema.ts`), `fetchPublicPage()` (`GET /v1/public/websites/:slug/pages/:page`, `cache: 'no-store'`, echoed page mismatch fail-closed check), and request-scoped `lookupPublicPage()` reusing React `cache()`.
+- Implemented pure, prop-driven section components under `src/templates/modern/sections/` for all 10 backend-supported types (`hero`, `institute_highlights`, `about`, `featured_courses`, `why_choose_us`, `faculty_showcase`, `achievements`, `testimonials` + accessible manual `TestimonialsCarousel`, `branches`, and `admission_enquiry`), supporting all layout variants (`standard`, `split`, `centered`, `cards`, `minimal`) and presentations (`cards`/`quotes`/`carousel`, `button`/`compact`/`full`).
+- Added `SectionRenderer` (`section-renderer.tsx`) preserving published ordering, alternating section tones, promoting only the first `hero` to `<h1>` (with `sr-only` fallback when absent), omitting empty collections/wrappers, and safely ignoring unsupported section types.
+- Enforced public safety rules: hidden course prices suppressed, internal `branch_ref` omitted from UI, student achievement photos disabled, testimonial ratings omitted when `null`, unsafe `maps_url` rejected, controlled images routed through `resolvePublicAssetProxySrc()` + `<PublicAssetImage />`, and no fake enquiry `<form>`.
+- Wired `src/app/page.tsx` to load and render the published `home` page inside `WebsiteTemplateShell`.
+- Added unit tests (`src/features/website/page.test.ts`) and updated `package.json` test script (52/52 pass).
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Pending destination routes (`/about`, `/courses`, `/courses/[slug]`, `/contact`) are implemented in `WEB-FE-05`; admission enquiry form submission arrives in `WEB-FE-06`.
+- Interactive browser visual/keyboard check across viewports was not run in this session.
+
 ## WEB-FE-03 — 2026-12-24
 
 **Feature**

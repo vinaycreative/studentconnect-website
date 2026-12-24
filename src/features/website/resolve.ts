@@ -2,14 +2,20 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import { assertServerRuntime } from "../../lib/env.ts";
-import { fetchPublicWebsiteConfig, resolveWebsiteByHostname } from "./api.ts";
+import {
+  fetchPublicPage,
+  fetchPublicWebsiteConfig,
+  resolveWebsiteByHostname,
+} from "./api.ts";
 import {
   buildCanonicalRedirectUrl,
   readTrustedRequestHost,
   type RouteSearchParams,
 } from "./hostname.ts";
+import type { PublicPageLookupResult } from "./page.types.ts";
 import {
   WebsiteServiceError,
+  type PublicPageId,
   type PublicWebsiteShellResolution,
   type ResolvedWebsiteContext,
   type WebsiteConfigLookupResult,
@@ -47,6 +53,16 @@ const lookupPublicWebsiteConfig = cache(
   async (slug: string): Promise<WebsiteConfigLookupResult> => {
     assertServerRuntime("src/features/website/resolve.ts");
     return fetchPublicWebsiteConfig(slug);
+  }
+);
+
+/**
+ * Request-scoped (single render pass) published page fetch deduplicated via React `cache()`.
+ */
+export const lookupPublicPage = cache(
+  async (slug: string, page: PublicPageId): Promise<PublicPageLookupResult> => {
+    assertServerRuntime("src/features/website/resolve.ts");
+    return fetchPublicPage(slug, page);
   }
 );
 

@@ -1,11 +1,14 @@
 import { BackendApiError, backendRequest } from "../../lib/http.ts";
 import { normalizeHostnameValue } from "./hostname.ts";
+import { publicPagePayloadSchema } from "./page.schema.ts";
+import type { PublicPageLookupResult } from "./page.types.ts";
 import {
   publicWebsiteConfigSchema,
   resolveWebsiteResponseSchema,
   websiteSlugSchema,
 } from "./schema.ts";
 import type {
+  PublicPageId,
   WebsiteConfigLookupResult,
   WebsiteLookupResult,
 } from "./types.ts";
@@ -161,6 +164,75 @@ export async function fetchPublicWebsiteConfig(
       status: "service_error",
       slug: safeSlug,
       errorCode: "CONFIG_FETCH_ERROR",
+    };
+  }
+}
+
+/**
+ * Fetches an enabled public page projection (`GET /v1/public/websites/:slug/pages/:page`)
+ * via `backendRequest()` (`cache: 'no-store'`).
+ */
+export async function fetchPublicPage(
+  slug: string,
+  page: PublicPageId,
+  options: ResolveWebsiteOptions = {}
+): Promise<PublicPageLookupResult> {
+  const parsedSlug = websiteSlugSchema.safeParse(slug);
+  if (!parsedSlug.success) {
+    return { status: "not_found", slug, page };
+  }
+
+  const safeSlug = parsedSlug.data;
+
+  try {
+    const data = await backendRequest(
+      `/v1/public/websites/${encodeURIComponent(safeSlug)}/pages/${encodeURIComponent(page)}`,
+      {
+        schema: publicPagePayloadSchema,
+        baseUrl: options.baseUrl,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+      }
+    );
+
+    if (data.page !== page) {
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        page,
+        errorCode: "PUBLIC_PAGE_MISMATCH",
+      };
+    }
+
+    return { status: "available", data };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      if (error.status === 404) {
+        return { status: "not_found", slug: safeSlug, page };
+      }
+
+      if (
+        error.status === 403 ||
+        error.status === 410 ||
+        error.code === "WEBSITE_UNAVAILABLE" ||
+        error.code === "INSTITUTE_UNAVAILABLE"
+      ) {
+        return { status: "unavailable", slug: safeSlug, page };
+      }
+
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        page,
+        errorCode: error.code,
+      };
+    }
+
+    return {
+      status: "service_error",
+      slug: safeSlug,
+      page,
+      errorCode: "PAGE_FETCH_ERROR",
     };
   }
 }

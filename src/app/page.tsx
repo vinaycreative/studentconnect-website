@@ -1,14 +1,16 @@
-import { Container } from "@/components/common/container";
+import { notFound } from "next/navigation";
 import { WebsiteStatusScreen } from "@/components/common/website-status-screen";
-import { Badge } from "@/components/ui/badge";
 import {
+  lookupPublicPage,
   resolvePublicWebsiteShell,
+  WebsiteServiceError,
   type RouteSearchParams,
 } from "@/features/website";
 import {
   isSupportedTemplate,
   WebsiteTemplateShell,
 } from "@/templates/registry";
+import { SectionRenderer } from "@/templates/modern/sections";
 
 export const dynamic = "force-dynamic";
 
@@ -17,32 +19,33 @@ export default async function HomePage({
 }: {
   searchParams: Promise<RouteSearchParams>;
 }) {
-  const result = await resolvePublicWebsiteShell({
+  const shell = await resolvePublicWebsiteShell({
     pathname: "/",
     searchParams: await searchParams,
   });
 
-  if (result.status !== "ready" || !isSupportedTemplate(result.config.template)) {
+  if (shell.status !== "ready" || !isSupportedTemplate(shell.config.template)) {
     return <WebsiteStatusScreen variant="unavailable" />;
   }
 
-  return (
-    <WebsiteTemplateShell config={result.config} currentPage="home">
-      <section className="w-full bg-surface-tinted py-16 md:py-24">
-        <Container size="narrow" className="max-w-2xl text-center">
-          <div className="space-y-4">
-            <Badge variant="outline">Template Layout Preview</Badge>
-            <h1 className="text-3xl font-[var(--heading-weight)] tracking-tight md:text-4xl">
-              {result.config.branding.display_name}
-            </h1>
-            <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
-              The shared website template, branding, header, navigation, and
-              footer are active. Published page sections will appear here in the
-              next release.
-            </p>
-          </div>
-        </Container>
-      </section>
-    </WebsiteTemplateShell>
-  );
+  const pageResult = await lookupPublicPage(shell.config.slug, "home");
+
+  switch (pageResult.status) {
+    case "not_found":
+      notFound();
+    case "unavailable":
+      return <WebsiteStatusScreen variant="unavailable" />;
+    case "service_error":
+      throw new WebsiteServiceError(pageResult.errorCode);
+    case "available":
+      return (
+        <WebsiteTemplateShell config={shell.config} currentPage="home">
+          <SectionRenderer
+            config={shell.config}
+            sections={pageResult.data.sections}
+            promoteHeroHeading
+          />
+        </WebsiteTemplateShell>
+      );
+  }
 }
