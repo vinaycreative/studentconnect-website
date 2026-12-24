@@ -14,6 +14,29 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-09 (Vercel Deployment Preparation & Runbook) — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-09-vercel-deployment.md`
+
+**Built / Audited**
+
+- Audited deployment readiness across all 15 App Router routes (`force-dynamic`), `next.config.ts`, `src/lib/env.ts`, `src/lib/http.ts`, `src/features/website/hostname.ts`, `src/app/design-system/page.tsx` (prod `404`), `src/app/layout.tsx` (default `noindex, nofollow`), and `studentconnect-backend` (`vercel-client.ts`, `website-domains.service.ts`, `domain-verification.service.ts` — read-only).
+- Confirmed zero `NEXT_PUBLIC_*` secrets, zero `VERCEL_*` credentials in `studentconnect-website`, and native Vercel Next.js compatibility without an unnecessary `vercel.json`.
+- Updated `.env.example` to document optional build-time `CRM_PREVIEW_ALLOWED_ORIGINS` and explicitly note that `VERCEL_API_TOKEN` / `VERCEL_TEAM_ID` / `VERCEL_WEBSITE_PROJECT_ID` belong solely in `studentconnect-backend`.
+- Added deployment runbook covering shared Vercel project settings, env vars, `*.studentconnect.com` wildcard DNS & TLS options (preserving existing `crm`/`student`/`api`/email records), custom domain responsibility split, caching/isolation, rate-limit egress IP note, rollback, and manual infrastructure steps.
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- `vercel` CLI is not installed and no `.vercel/` project link exists locally; live Vercel deployment, TLS certificates, wildcard DNS, and production custom domain checks were **not** performed.
+- Five unused Create Next App starter SVGs remain in `public/` (`file.svg`, `globe.svg`, `next.svg`, `vercel.svg`, `window.svg`).
+
 ## WEB-FE-08 (Frontend Preview Foundation & Fail-Closed Routes) — 2026-12-24
 
 **Feature**

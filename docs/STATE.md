@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-08 — Secure Draft Preview Rendering (Frontend foundation implemented & verified; live CRM launch blocked on missing backend preview-session/draft-asset endpoints)
+- **Current Task:** WEB-FE-09 — Vercel Deployment & Custom Domain Integration (Prep & runbook complete; live Vercel project/DNS/deploy require provider access & approval)
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-08-draft-preview`
-- **Current Phase:** Feature development — WEB-FE-08 fail-closed `/preview` foundation complete (uncommitted); awaiting backend preview-session exchange & draft-asset endpoints for live CRM preview
-- **Human Approval Required:** YES (cross-app preview-session & draft-asset streaming contract in `studentconnect-backend`)
-- **Blocked:** PARTIAL — live cross-app `WEB-FE-08` / `WEB-CRM-11` preview launch requires backend preview-session exchange & draft asset proxy (`WEB-FE-09` public deployment is NOT blocked)
+- **Active Branch:** `feature/web-fe-09-vercel-deployment`
+- **Current Phase:** Deployment preparation — WEB-FE-09 audit, `.env.example`, and deployment runbook complete (uncommitted); no live Vercel deployment performed (CLI/credentials/DNS unavailable)
+- **Human Approval Required:** YES (Vercel project creation, `*.studentconnect.com` DNS/nameserver changes, production deployment promotion, and `WEB-FE-08` backend preview-session contract)
+- **Blocked:** PARTIAL — live deployment/TLS/wildcard DNS/custom domain verification require Vercel & DNS access; live `WEB-FE-08` CRM preview requires backend preview-session exchange & draft asset streaming
 
 ## Foundation
 
@@ -37,17 +37,18 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | WEB-FE-05 — Public Pages, Course Catalog & Course Details | Completed | `feature/web-fe-05-public-pages` | `docs/features/web-fe-05-public-pages.md` | `/about`, `/courses` (paginated), `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`, shared `CourseCard` & `PageHeader`, course APIs (`no-store`). Merged to `features/website` (`9047fee`). |
 | WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Completed | `feature/web-fe-06-admission-enquiry` | `docs/features/web-fe-06-admission-enquiry.md` | Same-origin `POST /api/enquiries`, reusable `<AdmissionEnquiryForm />`, consent/privacy, non-PII attribution, honeypot, idempotency, floating/mobile contact bar. Merged to `features/website` (`c8ffe4a`). |
 | WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Completed | `feature/web-fe-07-seo-metadata` | `docs/features/web-fe-07-seo-metadata.md` | Dynamic `generateMetadata()`, canonicals, OG/Twitter, favicon (starter icon removed), Google verification, `/sitemap.xml`, `/robots.txt`, XSS-safe JSON-LD. Merged to `features/website` (`2936f7d`). |
-| WEB-FE-08 — CRM Preview Integration & Visual Parity | Partial (Foundation Done; Live Auth Blocked) | `feature/web-fe-08-draft-preview` | `docs/features/web-fe-08-draft-preview.md` | Built `src/features/preview/` adapter/API/fail-closed auth, minimal `previewMode` guards across existing renderer, `/preview` & `/preview/[...slug]` routes, scoped `no-store`/`noindex`/`frame-ancestors` headers, and `Disallow: /preview/`. 80/80 tests + live `next start` checks pass. Live CRM launch remains blocked on backend session exchange & draft asset streaming. |
-| WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Planned | — | — | Depends on live Vercel wildcard DNS/TLS & backend provider env setup. |
+| WEB-FE-08 — CRM Preview Integration & Visual Parity | Partial (Foundation Done; Live Auth Blocked) | `feature/web-fe-08-draft-preview` | `docs/features/web-fe-08-draft-preview.md` | Built `src/features/preview/` adapter/API/fail-closed auth, minimal `previewMode` guards, `/preview` routes, scoped headers, and `Disallow: /preview/`. Merged to `features/website` (`2daff96`). Live CRM launch blocked on backend session exchange & draft asset streaming. |
+| WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Partial (Prep & Local Prod Audit Done; Live Infra Pending) | `feature/web-fe-09-vercel-deployment` | `docs/features/web-fe-09-vercel-deployment.md` | Audited all 15 `force-dynamic` routes, env hygiene, zero `NEXT_PUBLIC_`/`VERCEL_` leaks, backend `vercel-client.ts`, wildcard DNS & custom domain checklist. `vercel` CLI/project absent; no remote deploy performed. |
 | WEB-FE-10 — Final End-to-End Integration & Security Verification | Planned | — | — | Full multi-tenant, safety, revocation, enquiry & SEO verification. |
 
 ## Current Focus
 
-`WEB-FE-08 — Secure Draft Preview Rendering` frontend foundation and fail-closed `/preview` routes are implemented and verified on `feature/web-fe-08-draft-preview` (uncommitted per user instruction). Live cross-app launch remains blocked on backend preview-session exchange and draft asset streaming contracts.
+`WEB-FE-09 — Vercel Deployment & Custom Domain Integration` preparation, config audit, `.env.example` documentation, local production-build/header verification, and deployment runbook are complete on `feature/web-fe-09-vercel-deployment` (uncommitted per user instruction). Live Vercel deployment, wildcard DNS, and TLS verification await Vercel account/CLI access and explicit approval.
 
 ## Next
 
-1. Approve and implement the proposed backend preview-session / draft-asset endpoints to unblock **`WEB-FE-08`** (and **`WEB-CRM-11`**), **or** proceed independently to **`WEB-FE-09 — Vercel Deployment & Custom Domain Integration`** (public website `WEB-FE-01`–`WEB-FE-07` is merged and unblocked).
+1. Provision the shared Vercel project, configure env vars, attach `*.studentconnect.com`, and execute live smoke checks to finish **`WEB-FE-09`**, then proceed to **`WEB-FE-10 — Final End-to-End Integration & Security Verification`**.
+2. In parallel, approve and implement the backend preview-session / draft-asset endpoints to unblock live **`WEB-FE-08`** / **`WEB-CRM-11`** preview.
 
 ## Do NOT Touch / Already Locked
 
