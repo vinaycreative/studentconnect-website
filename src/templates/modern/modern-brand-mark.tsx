@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { PublicAssetImage } from "@/components/common/public-asset-image";
 import {
-  resolvePublicAssetProxySrc,
-  type PublicWebsiteConfig,
-} from "@/features/website";
+  prefixPreviewHref,
+  resolveDisplayAssetSrc,
+} from "@/features/preview/helpers";
+import type { PublicWebsiteConfig } from "@/features/website";
 import { cn } from "@/lib/utils";
 
 export interface ModernBrandMarkProps {
   config: PublicWebsiteConfig;
   size?: "default" | "compact" | "centered";
+  previewMode?: boolean;
   className?: string;
 }
 
@@ -20,13 +22,16 @@ export interface ModernBrandMarkProps {
 export function ModernBrandMark({
   config,
   size = "default",
+  previewMode = false,
   className,
 }: ModernBrandMarkProps) {
   const displayName = config.branding.display_name;
-  const logoAsset = resolvePublicAssetProxySrc(
+  const logoAsset = resolveDisplayAssetSrc(
     config.branding.logo_url,
-    config.slug
+    config.slug,
+    previewMode
   );
+  const homeHref = previewMode ? prefixPreviewHref("/", "/preview") : "/";
   const logoAlt = config.branding.logo_alt_text?.trim() || displayName;
 
   const heightClass =
@@ -50,7 +55,7 @@ export function ModernBrandMark({
 
   return (
     <Link
-      href="/"
+      href={homeHref}
       className={cn(
         "inline-flex min-w-0 max-w-full items-center gap-3 rounded-[var(--radius-control)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         size === "centered" && "flex-col gap-2 text-center",

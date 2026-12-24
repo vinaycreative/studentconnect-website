@@ -206,6 +206,7 @@ describe("sitemap.xml and robots.txt builders", () => {
     });
     assert.match(indexable, /Allow: \//);
     assert.match(indexable, /Disallow: \/api\//);
+    assert.match(indexable, /Disallow: \/preview\//);
     assert.match(indexable, /Sitemap: https:\/\/northside\.example\/sitemap\.xml/);
 
     const noIndex = buildRobotsTxt({

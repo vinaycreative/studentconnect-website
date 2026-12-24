@@ -10,6 +10,7 @@ import type {
   EnquiryBranchOption,
   EnquiryCourseOption,
 } from "@/features/enquiries";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import type {
   HeroCtaAction,
   HighlightIconKey,
@@ -37,6 +38,8 @@ export interface SectionRenderContext {
   enquiryBranches: readonly EnquiryBranchOption[];
   initialCourseSlug?: string | null;
   initialBranchRef?: string | null;
+  previewMode?: boolean;
+  basePath?: string;
 }
 
 export function buildSectionContext(
@@ -46,11 +49,14 @@ export function buildSectionContext(
     enquiryBranches?: readonly EnquiryBranchOption[];
     initialCourseSlug?: string | null;
     initialBranchRef?: string | null;
+    previewMode?: boolean;
+    basePath?: string;
   } = {}
 ): SectionRenderContext {
   const navPages = new Set(
     config.navigation.filter((item) => item.visible).map((item) => item.page)
   );
+  const previewMode = Boolean(options.previewMode);
 
   return {
     slug: config.slug,
@@ -69,6 +75,8 @@ export function buildSectionContext(
     enquiryBranches: options.enquiryBranches ?? [],
     initialCourseSlug: options.initialCourseSlug,
     initialBranchRef: options.initialBranchRef,
+    previewMode,
+    basePath: previewMode ? (options.basePath ?? "/preview") : "",
   };
 }
 
@@ -76,16 +84,21 @@ export function resolveHeroCtaHref(
   action: HeroCtaAction | null,
   context: SectionRenderContext
 ): string | null {
+  let raw: string | null = null;
   switch (action) {
     case "courses":
-      return PUBLIC_PAGE_ROUTES.courses;
+      raw = PUBLIC_PAGE_ROUTES.courses;
+      break;
     case "enquiry":
-      return context.leadGenerationEnabled ? PUBLIC_PAGE_ROUTES.contact : null;
+      raw = context.leadGenerationEnabled ? PUBLIC_PAGE_ROUTES.contact : null;
+      break;
     case "contact":
-      return PUBLIC_PAGE_ROUTES.contact;
+      raw = PUBLIC_PAGE_ROUTES.contact;
+      break;
     default:
-      return null;
+      raw = null;
   }
+  return raw ? prefixPreviewHref(raw, context.basePath ?? "") : null;
 }
 
 export function formatCourseDuration(duration: PublicCourse["duration"]): string | null {

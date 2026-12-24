@@ -22,11 +22,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  prefixPreviewHref,
+  resolveDisplayAssetSrc,
+} from "@/features/preview/helpers";
+import {
   buildMailtoHref,
   buildTelHref,
   buildWhatsAppHref,
   PUBLIC_PAGE_ROUTES,
-  resolvePublicAssetProxySrc,
   validateExternalHttpUrl,
   type BranchesSectionData,
 } from "@/features/website";
@@ -67,9 +70,10 @@ export function BranchesSection({
 
         <ResponsiveGrid columns={columns}>
           {section.branches.map((branch, index) => {
-            const coverAsset = resolvePublicAssetProxySrc(
+            const coverAsset = resolveDisplayAssetSrc(
               branch.cover_image_url,
-              context.slug
+              context.slug,
+              context.previewMode
             );
             const addressParts = [
               branch.address.trim(),
@@ -125,37 +129,70 @@ export function BranchesSection({
                   ) : null}
                   {phoneHref && branch.public_phone ? (
                     <p>
-                      <a
-                        href={phoneHref}
-                        className="inline-flex items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>{branch.public_phone}</span>
-                      </a>
+                      {context.previewMode ? (
+                        <span
+                          aria-disabled="true"
+                          title="Disabled in draft preview"
+                          className="inline-flex cursor-not-allowed items-center gap-2 rounded-sm"
+                        >
+                          <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{branch.public_phone}</span>
+                        </span>
+                      ) : (
+                        <a
+                          href={phoneHref}
+                          className="inline-flex items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{branch.public_phone}</span>
+                        </a>
+                      )}
                     </p>
                   ) : null}
                   {emailHref && branch.public_email ? (
                     <p>
-                      <a
-                        href={emailHref}
-                        className="inline-flex items-center gap-2 break-all rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>{branch.public_email}</span>
-                      </a>
+                      {context.previewMode ? (
+                        <span
+                          aria-disabled="true"
+                          title="Disabled in draft preview"
+                          className="inline-flex cursor-not-allowed items-center gap-2 break-all rounded-sm"
+                        >
+                          <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{branch.public_email}</span>
+                        </span>
+                      ) : (
+                        <a
+                          href={emailHref}
+                          className="inline-flex items-center gap-2 break-all rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>{branch.public_email}</span>
+                        </a>
+                      )}
                     </p>
                   ) : null}
                   {whatsAppHref ? (
                     <p>
-                      <a
-                        href={whatsAppHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <MessageCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>WhatsApp</span>
-                      </a>
+                      {context.previewMode ? (
+                        <span
+                          aria-disabled="true"
+                          title="Disabled in draft preview"
+                          className="inline-flex cursor-not-allowed items-center gap-2 rounded-sm"
+                        >
+                          <MessageCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </span>
+                      ) : (
+                        <a
+                          href={whatsAppHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <MessageCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
                     </p>
                   ) : null}
                   {!isMinimal && hours.length > 0 ? (
@@ -178,19 +215,33 @@ export function BranchesSection({
 
                 <CardFooter className="flex-wrap gap-2 pt-2">
                   {mapsHref ? (
-                    <a
-                      href={mapsHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonVariants({ variant: "outline", size: "sm" })}
-                    >
-                      Open map
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
+                    context.previewMode ? (
+                      <span
+                        aria-disabled="true"
+                        title="Disabled in draft preview"
+                        className={`${buttonVariants({ variant: "outline", size: "sm" })} cursor-not-allowed opacity-70`}
+                      >
+                        Open map
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <a
+                        href={mapsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={buttonVariants({ variant: "outline", size: "sm" })}
+                      >
+                        Open map
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    )
                   ) : null}
                   {context.hasContactPage ? (
                     <Link
-                      href={`${PUBLIC_PAGE_ROUTES.contact}?branch=${encodeURIComponent(branch.branch_ref)}`}
+                      href={prefixPreviewHref(
+                        `${PUBLIC_PAGE_ROUTES.contact}?branch=${encodeURIComponent(branch.branch_ref)}`,
+                        context.basePath ?? ""
+                      )}
                       className={buttonVariants({ variant: "default", size: "sm" })}
                     >
                       Enquire

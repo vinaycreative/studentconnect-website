@@ -11,8 +11,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  prefixPreviewHref,
+  resolveDisplayAssetSrc,
+} from "@/features/preview/helpers";
+import {
   PUBLIC_PAGE_ROUTES,
-  resolvePublicAssetProxySrc,
   type PublicCourse,
 } from "@/features/website";
 import {
@@ -38,15 +41,23 @@ export function CourseCard({
   hideImage = false,
   showEligibility = false,
 }: CourseCardProps) {
-  const coverAsset = resolvePublicAssetProxySrc(
+  const coverAsset = resolveDisplayAssetSrc(
     course.cover_image_url,
-    context.slug
+    context.slug,
+    context.previewMode
   );
   const duration = formatCourseDuration(course.duration);
   const price = formatCoursePrice(course.price, context.contact.country_code);
-  const detailHref = `${PUBLIC_PAGE_ROUTES.courses}/${encodeURIComponent(course.slug)}`;
+  const basePath = context.basePath ?? "";
+  const detailHref = prefixPreviewHref(
+    `${PUBLIC_PAGE_ROUTES.courses}/${encodeURIComponent(course.slug)}`,
+    basePath
+  );
   const enquiryHref = context.leadGenerationEnabled
-    ? `${PUBLIC_PAGE_ROUTES.contact}?course=${encodeURIComponent(course.slug)}`
+    ? prefixPreviewHref(
+        `${PUBLIC_PAGE_ROUTES.contact}?course=${encodeURIComponent(course.slug)}`,
+        basePath
+      )
     : null;
   const eligibility =
     showEligibility && course.eligibility?.trim()

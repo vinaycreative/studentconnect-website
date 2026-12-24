@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { prefixPreviewHref } from "@/features/preview/helpers";
+import { usePreviewMode } from "@/features/preview/preview-context";
 import type { PublicPageId, SafeNavigationLink } from "@/features/website";
 import { cn } from "@/lib/utils";
 
@@ -15,15 +17,16 @@ export interface ModernNavLinksProps {
 }
 
 function isLinkActive(
+  resolvedHref: string,
   item: SafeNavigationLink,
   pathname: string | null,
   initialPage?: PublicPageId
 ): boolean {
   if (pathname) {
     if (item.href === "/") {
-      return pathname === "/";
+      return pathname === resolvedHref;
     }
-    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+    return pathname === resolvedHref || pathname.startsWith(`${resolvedHref}/`);
   }
   return initialPage === item.page;
 }
@@ -37,6 +40,7 @@ export function ModernNavLinks({
   className,
 }: ModernNavLinksProps) {
   const pathname = usePathname();
+  const previewMode = usePreviewMode();
 
   if (items.length === 0) {
     return null;
@@ -52,12 +56,13 @@ export function ModernNavLinks({
       )}
     >
       {items.map((item) => {
-        const active = isLinkActive(item, pathname, initialPage);
+        const href = prefixPreviewHref(item.href, previewMode.basePath);
+        const active = isLinkActive(href, item, pathname, initialPage);
 
         return (
           <li key={item.page}>
             <Link
-              href={item.href}
+              href={href}
               aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               className={cn(

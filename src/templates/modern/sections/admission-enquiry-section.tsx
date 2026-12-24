@@ -4,6 +4,7 @@ import { Section } from "@/components/common/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AdmissionEnquiryForm } from "@/features/enquiries/components/admission-enquiry-form";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import {
   buildMailtoHref,
   buildTelHref,
@@ -34,7 +35,7 @@ export function AdmissionEnquirySection({
   const description = section.description?.trim() || null;
   const ctaLabel = section.cta_label.trim() || "Enquire now";
   const ctaHref = context.leadGenerationEnabled
-    ? PUBLIC_PAGE_ROUTES.contact
+    ? prefixPreviewHref(PUBLIC_PAGE_ROUTES.contact, context.basePath ?? "")
     : null;
 
   const phoneHref = context.mobileCallEnabled
@@ -62,42 +63,84 @@ export function AdmissionEnquirySection({
   const contactActions = hasDirectContact ? (
     <div className="flex flex-wrap items-center gap-2.5">
       {phoneHref && phoneLabel ? (
-        <a
-          href={phoneHref}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "default" }),
-            "min-h-[44px]"
-          )}
-        >
-          <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
-          {phoneLabel}
-        </a>
+        context.previewMode ? (
+          <span
+            aria-disabled="true"
+            title="Disabled in draft preview"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px] cursor-not-allowed opacity-70"
+            )}
+          >
+            <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
+            {phoneLabel}
+          </span>
+        ) : (
+          <a
+            href={phoneHref}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px]"
+            )}
+          >
+            <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
+            {phoneLabel}
+          </a>
+        )
       ) : null}
       {emailHref && emailLabel ? (
-        <a
-          href={emailHref}
-          className={cn(
-            buttonVariants({ variant: "outline", size: "default" }),
-            "min-h-[44px]"
-          )}
-        >
-          <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
-          {emailLabel}
-        </a>
+        context.previewMode ? (
+          <span
+            aria-disabled="true"
+            title="Disabled in draft preview"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px] cursor-not-allowed opacity-70"
+            )}
+          >
+            <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
+            {emailLabel}
+          </span>
+        ) : (
+          <a
+            href={emailHref}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px]"
+            )}
+          >
+            <Mail className="h-4 w-4 text-primary" aria-hidden="true" />
+            {emailLabel}
+          </a>
+        )
       ) : null}
       {whatsAppHref ? (
-        <a
-          href={whatsAppHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            buttonVariants({ variant: "outline", size: "default" }),
-            "min-h-[44px]"
-          )}
-        >
-          <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
-          WhatsApp
-        </a>
+        context.previewMode ? (
+          <span
+            aria-disabled="true"
+            title="Disabled in draft preview"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px] cursor-not-allowed opacity-70"
+            )}
+          >
+            <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+            WhatsApp
+          </span>
+        ) : (
+          <a
+            href={whatsAppHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "default" }),
+              "min-h-[44px]"
+            )}
+          >
+            <MessageCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+            WhatsApp
+          </a>
+        )
       ) : null}
     </div>
   ) : null;

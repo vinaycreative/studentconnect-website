@@ -3,10 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { PublicAssetImage } from "@/components/common/public-asset-image";
 import { Section } from "@/components/common/section";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  resolvePublicAssetProxySrc,
-  type HeroSectionData,
-} from "@/features/website";
+import { resolveDisplayAssetSrc } from "@/features/preview/helpers";
+import type { HeroSectionData } from "@/features/website";
 import { cn } from "@/lib/utils";
 import {
   resolveHeroCtaHref,
@@ -28,7 +26,11 @@ export function HeroSection({
   const description = section.description?.trim() || null;
   const ctaLabel = section.cta_label?.trim() || null;
   const ctaHref = ctaLabel ? resolveHeroCtaHref(section.cta_action, context) : null;
-  const imageAsset = resolvePublicAssetProxySrc(section.image_url, context.slug);
+  const imageAsset = resolveDisplayAssetSrc(
+    section.image_url,
+    context.slug,
+    context.previewMode
+  );
   const imageAlt = section.image_alt_text?.trim() || heading;
 
   const isCentered = section.layout === "centered";

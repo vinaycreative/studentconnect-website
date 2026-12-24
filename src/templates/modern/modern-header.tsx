@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { Container } from "@/components/common/container";
 import { buttonVariants } from "@/components/ui/button";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import {
   buildMailtoHref,
   buildTelHref,
@@ -18,6 +19,7 @@ import { ModernNavLinks } from "./modern-nav-links";
 export interface ModernHeaderProps {
   config: PublicWebsiteConfig;
   currentPage?: PublicPageId;
+  previewMode?: boolean;
 }
 
 /**
@@ -27,11 +29,20 @@ export interface ModernHeaderProps {
  * Note: `header.show_student_portal_link` is intentionally not rendered until
  * the public website API exposes a trusted Student Portal destination URL.
  */
-export function ModernHeader({ config, currentPage }: ModernHeaderProps) {
+export function ModernHeader({
+  config,
+  currentPage,
+  previewMode = false,
+}: ModernHeaderProps) {
   const layout = config.header.layout;
   const navItems = getVisibleNavigation(config.navigation);
-  const enquiryHref = getEnquiryCtaHref(config);
+  const rawEnquiryHref = getEnquiryCtaHref(config);
+  const enquiryHref =
+    rawEnquiryHref && previewMode
+      ? prefixPreviewHref(rawEnquiryHref, "/preview")
+      : rawEnquiryHref;
   const enquiryLabel = config.header.enquiry_cta_label;
+  const homeHref = previewMode ? prefixPreviewHref("/", "/preview") : "/";
 
   const phoneHref =
     config.header.show_public_contact && config.lead_generation.mobile_call_enabled
@@ -52,6 +63,7 @@ export function ModernHeader({ config, currentPage }: ModernHeaderProps) {
   const brandingSlot = config.header.show_branding ? (
     <ModernBrandMark
       config={config}
+      previewMode={previewMode}
       size={
         layout === "compact"
           ? "compact"
@@ -61,7 +73,7 @@ export function ModernHeader({ config, currentPage }: ModernHeaderProps) {
       }
     />
   ) : (
-    <Link href="/" className="sr-only">
+    <Link href={homeHref} className="sr-only">
       {config.branding.display_name}
     </Link>
   );
@@ -71,22 +83,44 @@ export function ModernHeader({ config, currentPage }: ModernHeaderProps) {
       {hasHeaderContacts ? (
         <div className="hidden items-center gap-1 xl:flex">
           {phoneHref && phoneLabel ? (
-            <a
-              href={phoneHref}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span className="whitespace-nowrap">{phoneLabel}</span>
-            </a>
+            previewMode ? (
+              <span
+                aria-disabled="true"
+                title="Disabled in draft preview"
+                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
+              >
+                <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="whitespace-nowrap">{phoneLabel}</span>
+              </span>
+            ) : (
+              <a
+                href={phoneHref}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="whitespace-nowrap">{phoneLabel}</span>
+              </a>
+            )
           ) : null}
           {emailHref && emailLabel ? (
-            <a
-              href={emailHref}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span className="max-w-[180px] truncate">{emailLabel}</span>
-            </a>
+            previewMode ? (
+              <span
+                aria-disabled="true"
+                title="Disabled in draft preview"
+                className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground"
+              >
+                <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="max-w-[180px] truncate">{emailLabel}</span>
+              </span>
+            ) : (
+              <a
+                href={emailHref}
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <Mail className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <span className="max-w-[180px] truncate">{emailLabel}</span>
+              </a>
+            )
           ) : null}
         </div>
       ) : null}

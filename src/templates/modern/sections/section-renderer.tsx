@@ -25,6 +25,7 @@ export interface SectionRendererProps {
   enquiryBranches?: readonly EnquiryBranchOption[];
   initialCourseSlug?: string | null;
   initialBranchRef?: string | null;
+  previewMode?: boolean;
 }
 
 function sectionHasRenderableContent(section: PublicPageSection): boolean {
@@ -75,12 +76,14 @@ export function SectionRenderer({
   enquiryBranches,
   initialCourseSlug,
   initialBranchRef,
+  previewMode = false,
 }: SectionRendererProps) {
   const context = buildSectionContext(config, {
     enquiryCourses,
     enquiryBranches,
     initialCourseSlug,
     initialBranchRef,
+    previewMode,
   });
   const renderable = sections.filter(sectionHasRenderableContent);
 
