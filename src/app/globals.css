@@ -74,6 +74,10 @@
 }
 
 /* Backend-supported font combinations */
+[data-font] {
+  font-family: var(--font-body-active);
+}
+
 [data-font="modern-sans"] {
   --font-display-active: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-body-active: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

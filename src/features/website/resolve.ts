@@ -2,7 +2,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import { assertServerRuntime } from "../../lib/env.ts";
-import { resolveWebsiteByHostname } from "./api.ts";
+import { fetchPublicWebsiteConfig, resolveWebsiteByHostname } from "./api.ts";
 import {
   buildCanonicalRedirectUrl,
   readTrustedRequestHost,
@@ -10,7 +10,9 @@ import {
 } from "./hostname.ts";
 import {
   WebsiteServiceError,
+  type PublicWebsiteShellResolution,
   type ResolvedWebsiteContext,
+  type WebsiteConfigLookupResult,
   type WebsiteLookupResult,
   type WebsiteRouteResolution,
 } from "./types.ts";
@@ -37,6 +39,16 @@ const lookupCurrentWebsite = cache(async (): Promise<{
   const resolution = await resolveWebsiteByHostname(parsedHost.hostname);
   return { resolution, port: parsedHost.port };
 });
+
+/**
+ * Request-scoped (single render pass) published global config fetch deduplicated via React `cache()`.
+ */
+const lookupPublicWebsiteConfig = cache(
+  async (slug: string): Promise<WebsiteConfigLookupResult> => {
+    assertServerRuntime("src/features/website/resolve.ts");
+    return fetchPublicWebsiteConfig(slug);
+  }
+);
 
 /**
  * Returns the raw request-scoped resolution result for the current HTTP request.
@@ -103,5 +115,35 @@ export async function enforceWebsiteRouteResolution(input: {
       throw new WebsiteServiceError(result.errorCode);
     case "available":
       return result.website;
+  }
+}
+
+/**
+ * Resolves the incoming hostname, enforces canonical redirects / 404 / service errors,
+ * and loads the published global website shell configuration for shared templates.
+ */
+export async function resolvePublicWebsiteShell(input: {
+  pathname: string;
+  searchParams?: RouteSearchParams;
+}): Promise<PublicWebsiteShellResolution> {
+  const website = await enforceWebsiteRouteResolution(input);
+  if (!website) {
+    return { status: "unavailable" };
+  }
+
+  const configResult = await lookupPublicWebsiteConfig(website.slug);
+  switch (configResult.status) {
+    case "not_found":
+      notFound();
+    case "unavailable":
+      return { status: "unavailable" };
+    case "service_error":
+      throw new WebsiteServiceError(configResult.errorCode);
+    case "available":
+      return {
+        status: "ready",
+        website,
+        config: configResult.config,
+      };
   }
 }
