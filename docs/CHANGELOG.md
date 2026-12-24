@@ -14,6 +14,27 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-01 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-01-public-api-documentation-sync.md`
+
+**Built**
+
+- Added the API index and synchronized public website contracts for hostname resolution, published configuration/content, courses, controlled assets, enquiries, and SEO/sitemap data.
+- Documented the institute-authenticated draft preview separately from public routes.
+- Recorded source backend revision `feat/websites@963747d87a70a6f4c75c1dfa52ca5774cff3cd4b` and corrected older source-doc mismatches for contact sections, SEO fields, branding alt text, and course detail routing.
+- Verified documented endpoints and rules against backend implementation and integration-test coverage; no side-effecting requests were made.
+
+**Decisions**
+
+- None.
+
+**Known bugs**
+
+- None identified in the documented contract. Existing cross-app preview auth remains an open prerequisite for WEB-FE-08, as tracked in STATE.md.
+
 ## Design System (BOOT-03) — 2026-12-24
 
 **Feature**
