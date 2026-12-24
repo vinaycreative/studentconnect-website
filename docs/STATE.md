@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability (Complete)
+- **Current Task:** WEB-FE-03 — Website Template, Branding, Header & Footer (Complete, uncommitted)
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-02-tenant-resolution`
-- **Current Phase:** Feature development — WEB-FE-02 complete; ready for WEB-FE-03
+- **Active Branch:** `feature/web-fe-03-website-template`
+- **Current Phase:** Feature development — WEB-FE-03 complete (uncommitted per user instruction); ready for WEB-FE-04
 - **Human Approval Required:** NO
-- **Blocked:** No WEB-FE-02 blocker; existing WEB-FE-08 preview-auth decision remains open
+- **Blocked:** No WEB-FE-03 blocker; existing WEB-FE-08 preview-auth decision remains open
 
 ## Foundation
 
@@ -32,7 +32,7 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | BOOT-03 — Design System | Completed (Build/HTTP/Unit Verified; Interactive Browser Check Pending) | `setup` | `docs/DESIGN.md`, `docs/CHANGELOG.md` | Branding tokens, WCAG contrast engine, 3-font registry (Inter-only preload), 2 layout + 11 UI primitives, dev-only `/design-system` (404 in prod). 17/17 tests, typecheck, lint, build pass. |
 | WEB-FE-01 — Public API Documentation Synchronization | Completed | `feature/web-fe-01-api-documentation-sync` | `docs/features/web-fe-01-public-api-documentation-sync.md`, `docs/api/` | Synced eight public backend endpoints and authenticated draft preview from `feat/websites@963747d`; recorded backend documentation discrepancies. |
 | WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability | Completed | `feature/web-fe-02-tenant-resolution` | `docs/features/web-fe-02-tenant-resolution.md` | Trusted `Host`-only resolution, `no-store` + React `cache()`, canonical `308` HTTPS redirects, fail-closed `404`/`unavailable`/`service_error` screens, temp resolved screen. 36/36 unit tests + live/stub `next start` verified. |
-| WEB-FE-03 — Website Template, Branding, Header & Footer | Planned | — | — | `modern` template, tokens, header/nav/footer. |
+| WEB-FE-03 — Website Template, Branding, Header & Footer | Completed (uncommitted) | `feature/web-fe-03-website-template` | `docs/features/web-fe-03-website-template.md` | `modern` template registry, global config fetch (`no-store`), scoped brand/font tokens, same-origin asset proxy, header/footer variants, mobile nav, privacy dialog. 47/47 tests + E2E stub/live pass. |
 | WEB-FE-04 — Homepage & Dynamic Section Rendering | Planned | — | — | 10 backend-supported sections in published order/variants. |
 | WEB-FE-05 — Public Pages, Course Catalog & Course Details | Planned | — | — | `/about`, `/courses`, `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`. |
 | WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Planned | — | — | `POST /v1/public/websites/:slug/enquiries` + direct contact links. |
@@ -43,11 +43,11 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 
 ## Current Focus
 
-`WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability` is complete on `feature/web-fe-02-tenant-resolution`. All three bootstrap stages and `WEB-FE-01` are complete.
+`WEB-FE-03 — Website Template, Branding, Header & Footer` is complete on `feature/web-fe-03-website-template` (left uncommitted per user instruction).
 
 ## Next
 
-1. Start **`WEB-FE-03 — Website Template, Branding, Header & Footer`** using `docs/api/public-websites.md` and the `resolveWebsiteForRoute` / `enforceWebsiteRouteResolution` foundation in `src/features/website/`.
+1. Start **`WEB-FE-04 — Homepage & Dynamic Section Rendering`** using `docs/api/public-websites.md`, `resolvePublicWebsiteShell()`, and `WebsiteTemplateShell`.
 
 ## Do NOT Touch / Already Locked
 
@@ -60,7 +60,7 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 - **Verification note (non-blocking):** Interactive Chrome browser check of `/design-system` could not connect (`DevToolsActivePort` missing). Automated tests, TypeScript, ESLint, production build, dev SSR, prod 404 guard, and Inter-only font preload all passed.
 - **Feature-stage open decisions:**
   1. **Local multi-tenant hostname testing (resolved for WEB-FE-02):** Backend `tldts.parse()` rejects special-use `*.localhost` hostnames. Use real `Host` headers / `/etc/hosts` entries matching `WEBSITE_BASE_DOMAIN` (e.g. `studentconnect.com` or `localtest.me`) or local `node:http` stub backend for fixture verification; zero override headers/params exist in app code.
-  2. **Before `WEB-FE-03` / `WEB-FE-04` — Media delivery:** `next.config.ts` sets `images: { unoptimized: true }` as the safe revocation-preserving default; confirm plain `<img>` / `unoptimized` vs `no-store` streaming proxy Route Handler.
+  2. **Media delivery (resolved for WEB-FE-03):** Implemented same-origin tenant-scoped `no-store` streaming proxy at `src/app/api/website-assets/[assetId]/route.ts` paired with plain `<img>` (`PublicAssetImage`, graceful `onError` fallback) so revoked assets are never cached by `/_next/image`.
   3. **Before `WEB-FE-05` / `WEB-FE-06` — Privacy route (`/privacy`) & Student Portal URL:** Backend exposes `footer.privacy_link_enabled` + `privacy.sections[]` (required for enquiries) with no `/privacy` in the approved route list; `header.show_student_portal_link` has no URL in the public API response.
   4. **Before `WEB-FE-06` — Enquiry/media proxy vs backend CORS + rate-limit IP:** Backend `/v1/public/websites` uses static `CORS_ORIGINS` (empty by default). Proxying via Next.js solves CORS but concentrates visitors behind the Next.js server IP against backend `req.ip` rate limiters.
   5. **Before `WEB-FE-08` — Cross-app CRM preview auth:** Backend `GET /v1/institutes/:instituteId/website/preview` requires institute bearer auth and returns 60s signed storage URLs; no cross-origin preview ticket/token endpoint exists yet.

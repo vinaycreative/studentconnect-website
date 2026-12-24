@@ -1,7 +1,14 @@
 import { BackendApiError, backendRequest } from "../../lib/http.ts";
 import { normalizeHostnameValue } from "./hostname.ts";
-import { resolveWebsiteResponseSchema } from "./schema.ts";
-import type { WebsiteLookupResult } from "./types.ts";
+import {
+  publicWebsiteConfigSchema,
+  resolveWebsiteResponseSchema,
+  websiteSlugSchema,
+} from "./schema.ts";
+import type {
+  WebsiteConfigLookupResult,
+  WebsiteLookupResult,
+} from "./types.ts";
 
 export interface ResolveWebsiteOptions {
   /** Internal/testing override; defaults to validated BACKEND_API_BASE_URL. */
@@ -88,6 +95,72 @@ export async function resolveWebsiteByHostname(
       status: "service_error",
       requestedHostname: normalizedHostname,
       errorCode: "RESOLUTION_ERROR",
+    };
+  }
+}
+
+/**
+ * Fetches the published public website shell/configuration for a resolved slug.
+ * Calls `GET /v1/public/websites/:slug` via `backendRequest()` (`cache: 'no-store'`).
+ * Verifies the returned `slug` matches the requested slug so mismatched responses fail closed.
+ */
+export async function fetchPublicWebsiteConfig(
+  slug: string,
+  options: ResolveWebsiteOptions = {}
+): Promise<WebsiteConfigLookupResult> {
+  const parsedSlug = websiteSlugSchema.safeParse(slug);
+  if (!parsedSlug.success) {
+    return { status: "not_found", slug };
+  }
+
+  const safeSlug = parsedSlug.data;
+
+  try {
+    const config = await backendRequest(
+      `/v1/public/websites/${encodeURIComponent(safeSlug)}`,
+      {
+        schema: publicWebsiteConfigSchema,
+        baseUrl: options.baseUrl,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+      }
+    );
+
+    if (config.slug !== safeSlug) {
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        errorCode: "WEBSITE_SLUG_MISMATCH",
+      };
+    }
+
+    return { status: "available", config };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      if (error.status === 404) {
+        return { status: "not_found", slug: safeSlug };
+      }
+
+      if (
+        error.status === 403 ||
+        error.status === 410 ||
+        error.code === "WEBSITE_UNAVAILABLE" ||
+        error.code === "INSTITUTE_UNAVAILABLE"
+      ) {
+        return { status: "unavailable", slug: safeSlug };
+      }
+
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        errorCode: error.code,
+      };
+    }
+
+    return {
+      status: "service_error",
+      slug: safeSlug,
+      errorCode: "CONFIG_FETCH_ERROR",
     };
   }
 }

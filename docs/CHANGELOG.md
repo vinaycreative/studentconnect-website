@@ -14,6 +14,33 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-03 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-03-website-template.md`
+
+**Built**
+
+- Added `publicWebsiteConfigSchema`, `fetchPublicWebsiteConfig()` (`GET /v1/public/websites/:slug` with `cache: 'no-store'` and slug-mismatch fail-closed check), and request-scoped `resolvePublicWebsiteShell()` reusing React `cache()`.
+- Added strict link, route, phone, email, WhatsApp, external HTTP(S), address, and same-tenant asset-proxy validators (`src/features/website/links.ts`).
+- Added same-origin tenant-scoped `no-store` streaming image proxy (`src/app/api/website-assets/[assetId]/route.ts`) enforcing trusted `Host` lookup, UUID validation, allow-listed MIME types (`image/jpeg`, `image/png`, `image/webp`), `nosniff`, `noindex`, and immediate revocation.
+- Added revocation-safe `<PublicAssetImage />` (`src/components/common/public-asset-image.tsx`) with graceful error fallback and added optional controlled `open`/`onOpenChange` props to `src/components/ui/mobile-nav-drawer.tsx`.
+- Built the approved `modern` template and strict registry (`src/templates/registry.tsx`, `src/templates/modern/*`): scoped branding/font CSS vars (`data-appearance`, `data-font`, `buildBrandStyle`), `standard`/`centered`/`compact` header variants, `standard`/`columns`/`minimal` footer variants, active-route navigation, accessible mobile nav drawer, and in-page `PrivacyPolicyDialog` (`@base-ui/react/dialog`).
+- Updated `src/app/page.tsx` to render `WebsiteTemplateShell` with a minimal safe layout-verification content area (removed superseded `resolved-website-screen.tsx`) and added `[data-font]` scoped `font-family` rule in `src/app/globals.css`.
+- Added unit tests (`src/features/website/links.test.ts` and config tests in `api.test.ts`) and updated `package.json` test script (47/47 pass).
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Backend `GET /v1/public/websites/:slug` does not include a Student Portal URL; `header.show_student_portal_link` is safely omitted until a trusted URL contract exists.
+- Subpage routes (`/about`, `/courses`, `/faculty`, `/achievements`, `/contact`) are pending `WEB-FE-05`/`WEB-FE-06`.
+- Interactive browser visual/keyboard check across viewports was not run in this session.
+
 ## WEB-FE-02 — 2026-12-24
 
 **Feature**

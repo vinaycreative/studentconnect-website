@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { resolveWebsiteByHostname } from "./api.ts";
+import { fetchPublicWebsiteConfig, resolveWebsiteByHostname } from "./api.ts";
 
 const originalFetch = globalThis.fetch;
 const STUB_BASE_URL = "http://localhost:4000";
@@ -270,5 +270,155 @@ describe("resolveWebsiteByHostname", () => {
       baseUrl: STUB_BASE_URL,
     });
     assert.equal(second.status, "not_found");
+  });
+});
+
+function buildSampleConfig(overrides: Record<string, unknown> = {}) {
+  return {
+    slug: "northside-academy",
+    content_revision: 4,
+    template: "modern",
+    branding: {
+      display_name: "Northside Academy",
+      logo_url: "/v1/public/websites/northside-academy/assets/2f58c36e-3ca3-4fc2-8a10-b3288ec67131",
+      logo_alt_text: "Northside Academy",
+      favicon_url: null,
+      favicon_alt_text: null,
+    },
+    appearance: {
+      primary_color: "#1f4b99",
+      secondary_color: "#f0a23b",
+      font: "modern-sans",
+      option: "clean",
+    },
+    header: {
+      layout: "standard",
+      show_branding: true,
+      show_enquiry_cta: true,
+      enquiry_cta_label: "Enquire now",
+      show_public_contact: true,
+      show_student_portal_link: false,
+    },
+    navigation: [
+      { page: "home", label: "Home", visible: true },
+      { page: "courses", label: "Courses", visible: true },
+    ],
+    footer: {
+      layout: "standard",
+      institute_description: "Public learning description.",
+      show_quick_links: true,
+      show_contact: true,
+      show_social_links: false,
+      copyright_text: "© Northside Academy",
+      privacy_link_enabled: true,
+    },
+    contact: {
+      phone: "+14155550123",
+      email: "admissions@northside.example",
+      address: "100 Main St",
+      city: "Portland",
+      state: "OR",
+      postal_code: "97201",
+      country_code: "US",
+      whatsapp_number: null,
+      whatsapp_message: "Hello",
+      social_links: [],
+    },
+    lead_generation: {
+      enabled: true,
+      success_message: "Thank you.",
+      floating_whatsapp_enabled: true,
+      mobile_call_enabled: true,
+      email_enabled: true,
+    },
+    privacy: {
+      policy_mode: "institute_managed",
+      sections: [{ heading: "Overview", body: "We protect visitor privacy." }],
+    },
+    seo: {
+      title: "Northside Academy",
+      description: null,
+      social_image_url: null,
+      indexing_enabled: true,
+      robots: "index,follow",
+      google_verification: null,
+    },
+    effective_primary_hostname: "northside-academy.studentconnect.com",
+    ...overrides,
+  };
+}
+
+describe("fetchPublicWebsiteConfig", () => {
+  it("loads published global website config with cache: no-store", async () => {
+    let seenCache: RequestCache | undefined;
+    let seenPath = "";
+
+    globalThis.fetch = async (input, init) => {
+      seenCache = init?.cache;
+      seenPath = new URL(input.toString()).pathname;
+      return jsonResponse({ data: buildSampleConfig() });
+    };
+
+    const result = await fetchPublicWebsiteConfig("northside-academy", {
+      baseUrl: STUB_BASE_URL,
+    });
+
+    assert.equal(seenCache, "no-store");
+    assert.equal(seenPath, "/v1/public/websites/northside-academy");
+    assert.equal(result.status, "available");
+    if (result.status === "available") {
+      assert.equal(result.config.slug, "northside-academy");
+      assert.equal(result.config.template, "modern");
+      assert.equal(result.config.branding.display_name, "Northside Academy");
+    }
+  });
+
+  it("allows unsupported template IDs to pass schema so the template registry rejects them explicitly", async () => {
+    globalThis.fetch = async () =>
+      jsonResponse({ data: buildSampleConfig({ template: "future-v9" }) });
+
+    const result = await fetchPublicWebsiteConfig("northside-academy", {
+      baseUrl: STUB_BASE_URL,
+    });
+
+    assert.equal(result.status, "available");
+    if (result.status === "available") {
+      assert.equal(result.config.template, "future-v9");
+    }
+  });
+
+  it("fails closed on mismatched slug or invalid slug format", async () => {
+    globalThis.fetch = async () =>
+      jsonResponse({ data: buildSampleConfig({ slug: "riverdale-institute" }) });
+
+    const mismatch = await fetchPublicWebsiteConfig("northside-academy", {
+      baseUrl: STUB_BASE_URL,
+    });
+    assert.deepEqual(mismatch, {
+      status: "service_error",
+      slug: "northside-academy",
+      errorCode: "WEBSITE_SLUG_MISMATCH",
+    });
+
+    const invalidSlug = await fetchPublicWebsiteConfig("../evil", {
+      baseUrl: STUB_BASE_URL,
+    });
+    assert.deepEqual(invalidSlug, { status: "not_found", slug: "../evil" });
+  });
+
+  it("returns not_found when backend returns 404 WEBSITE_NOT_FOUND", async () => {
+    globalThis.fetch = async () =>
+      jsonResponse(
+        { error: { code: "WEBSITE_NOT_FOUND", message: "Website not found" } },
+        404
+      );
+
+    const result = await fetchPublicWebsiteConfig("northside-academy", {
+      baseUrl: STUB_BASE_URL,
+    });
+    assert.deepEqual(result, {
+      status: "not_found",
+      slug: "northside-academy",
+    });
   });
 });

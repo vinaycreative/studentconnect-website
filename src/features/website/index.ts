@@ -1,4 +1,8 @@
-export { resolveWebsiteByHostname, type ResolveWebsiteOptions } from "./api.ts";
+export {
+  fetchPublicWebsiteConfig,
+  resolveWebsiteByHostname,
+  type ResolveWebsiteOptions,
+} from "./api.ts";
 export {
   buildCanonicalRedirectUrl,
   isValidNormalizedHostname,
@@ -11,20 +15,51 @@ export {
   type RouteSearchParams,
 } from "./hostname.ts";
 export {
+  buildMailtoHref,
+  buildTelHref,
+  buildWhatsAppHref,
+  formatPublicAddress,
+  getEnquiryCtaHref,
+  getNavigationHref,
+  getSafeSocialLinks,
+  getVisibleNavigation,
+  isSupportedPublicPage,
+  isValidAssetUuid,
+  PUBLIC_PAGE_ROUTES,
+  resolvePublicAssetProxySrc,
+  validateExternalHttpUrl,
+} from "./links.ts";
+export {
   enforceWebsiteRouteResolution,
   getCurrentWebsiteResolution,
+  resolvePublicWebsiteShell,
   resolveWebsiteForRoute,
 } from "./resolve.ts";
 export {
+  footerLayoutSchema,
+  headerLayoutSchema,
   normalizedHostnameSchema,
+  publicWebsiteConfigSchema,
   resolveWebsiteResponseSchema,
+  socialPlatformSchema,
   websiteSlugSchema,
   type ResolveWebsiteResponse,
 } from "./schema.ts";
 export {
   WebsiteServiceError,
+  type FooterLayout,
+  type HeaderLayout,
+  type PublicNavigationItem,
+  type PublicPageId,
+  type PublicPrivacySection,
+  type PublicSocialLink,
   type PublicWebsiteAvailability,
+  type PublicWebsiteConfig,
+  type PublicWebsiteShellResolution,
   type ResolvedWebsiteContext,
+  type SafeNavigationLink,
+  type SocialPlatform,
+  type WebsiteConfigLookupResult,
   type WebsiteLookupResult,
   type WebsiteRouteResolution,
 } from "./types.ts";
