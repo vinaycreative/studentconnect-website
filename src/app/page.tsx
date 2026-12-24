@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { WebsiteStatusScreen } from "@/components/common/website-status-screen";
+import { loadEnquiryFormOptions } from "@/features/enquiries/load-options";
 import {
   lookupPublicPage,
   resolvePublicWebsiteShell,
@@ -37,15 +38,26 @@ export default async function HomePage({
       return <WebsiteStatusScreen variant="unavailable" />;
     case "service_error":
       throw new WebsiteServiceError(pageResult.errorCode);
-    case "available":
+    case "available": {
+      const hasFullEnquirySection = pageResult.data.sections.some(
+        (section) =>
+          section.type === "admission_enquiry" && section.presentation === "full"
+      );
+      const enquiryOptions = hasFullEnquirySection
+        ? await loadEnquiryFormOptions(shell.config.slug)
+        : { courses: [], branches: [] };
+
       return (
         <WebsiteTemplateShell config={shell.config} currentPage="home">
           <SectionRenderer
             config={shell.config}
             sections={pageResult.data.sections}
             promoteHeroHeading
+            enquiryCourses={enquiryOptions.courses}
+            enquiryBranches={enquiryOptions.branches}
           />
         </WebsiteTemplateShell>
       );
+    }
   }
 }

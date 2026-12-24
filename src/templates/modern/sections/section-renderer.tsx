@@ -1,3 +1,7 @@
+import type {
+  EnquiryBranchOption,
+  EnquiryCourseOption,
+} from "@/features/enquiries";
 import { Container } from "@/components/common/container";
 import type { PublicPageSection, PublicWebsiteConfig } from "@/features/website";
 import { AboutSection } from "./about-section";
@@ -17,6 +21,10 @@ export interface SectionRendererProps {
   sections: readonly PublicPageSection[];
   /** Pass true for homepage where the first hero section should own `<h1>`. */
   promoteHeroHeading?: boolean;
+  enquiryCourses?: readonly EnquiryCourseOption[];
+  enquiryBranches?: readonly EnquiryBranchOption[];
+  initialCourseSlug?: string | null;
+  initialBranchRef?: string | null;
 }
 
 function sectionHasRenderableContent(section: PublicPageSection): boolean {
@@ -63,8 +71,17 @@ export function SectionRenderer({
   config,
   sections,
   promoteHeroHeading = false,
+  enquiryCourses,
+  enquiryBranches,
+  initialCourseSlug,
+  initialBranchRef,
 }: SectionRendererProps) {
-  const context = buildSectionContext(config);
+  const context = buildSectionContext(config, {
+    enquiryCourses,
+    enquiryBranches,
+    initialCourseSlug,
+    initialBranchRef,
+  });
   const renderable = sections.filter(sectionHasRenderableContent);
 
   if (renderable.length === 0) {

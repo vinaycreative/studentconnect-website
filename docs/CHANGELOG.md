@@ -14,6 +14,31 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-06 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-06-admission-enquiry.md`
+
+**Built**
+
+- Added `src/features/enquiries/` module (`types.ts`, `schema.ts` mirroring `websitePublicEnquirySchema`, `attribution.ts`, `options.ts`, `api.ts`, `load-options.ts`, `index.ts`) with zero new dependencies.
+- Implemented same-origin `POST /api/enquiries` Route Handler (`src/app/api/enquiries/route.ts`): trusted `Host` tenant resolution, 32 KiB limit, strict Zod validation, server-side `attribution.hostname` overwrite, `Idempotency-Key` forwarding, safe error mapping (`400`/`404`/`409`/`413`/`429`/`503`), `no-store`, and no blind forwarding of untrusted `X-Forwarded-For`/`X-Forwarded-Host`.
+- Built reusable `<AdmissionEnquiryForm />` (`src/features/enquiries/components/admission-enquiry-form.tsx`) with course→branch compatibility filtering/auto-clear, unchecked-by-default contact & privacy consent checkboxes, parent/guardian note, inline `PrivacyPolicyDialog`, hidden honeypot, memory-only `idempotency_key` rotation, and full validation/loading/error/success states (no form PII in browser storage).
+- Added `<AttributionCapture />` (non-PII `sessionStorage` entry attribution) and `<FloatingContactActions />` (`sm+` floating WhatsApp button + `< sm` safe-area mobile quick-action bar) in `ModernWebsiteLayout`.
+- Wired contextual entry points into homepage/subpage `AdmissionEnquirySection` (`presentation === "full"`), branch enquiry links (`?branch=`), and `/contact` (`?course=`, `?branch=`, dedicated form card when not already present).
+- Added unit tests (`src/features/enquiries/enquiries.test.ts`) and updated `package.json` test script (63/63 pass).
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Same-origin proxy concentrates visitor requests behind the Next.js server IP against backend `req.ip` rate limiters until trusted proxy configuration is finalized in `WEB-FE-09`.
+- Live CRM row verification requires an isolated published institute fixture in the live database and was not run in this session.
+
 ## WEB-FE-05 — 2026-12-24
 
 **Feature**

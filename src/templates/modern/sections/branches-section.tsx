@@ -190,10 +190,10 @@ export function BranchesSection({
                   ) : null}
                   {context.hasContactPage ? (
                     <Link
-                      href={PUBLIC_PAGE_ROUTES.contact}
+                      href={`${PUBLIC_PAGE_ROUTES.contact}?branch=${encodeURIComponent(branch.branch_ref)}`}
                       className={buttonVariants({ variant: "default", size: "sm" })}
                     >
-                      Contact
+                      Enquire
                     </Link>
                   ) : null}
                 </CardFooter>
