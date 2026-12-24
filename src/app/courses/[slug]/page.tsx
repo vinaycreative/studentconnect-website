@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/common/json-ld";
 import { WebsiteStatusScreen } from "@/components/common/website-status-screen";
 import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildCourseJsonLd,
   lookupPublicCourse,
   lookupPublicPage,
   PUBLIC_PAGE_ROUTES,
@@ -8,6 +13,7 @@ import {
   WebsiteServiceError,
   type RouteSearchParams,
 } from "@/features/website";
+import { generateTenantCourseMetadata } from "@/features/website/metadata";
 import {
   CourseDetailView,
   type CourseBranchSummary,
@@ -18,6 +24,15 @@ import {
 } from "@/templates/registry";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return generateTenantCourseMetadata(slug);
+}
 
 export default async function CourseDetailPage({
   params,
@@ -68,8 +83,30 @@ export default async function CourseDetailPage({
         }
       }
 
+      const coursePath = `${PUBLIC_PAGE_ROUTES.courses}/${encodeURIComponent(course.slug)}`;
+      const canonicalUrl = buildCanonicalUrl(
+        shell.config.effective_primary_hostname,
+        coursePath
+      );
+
       return (
         <WebsiteTemplateShell config={shell.config} currentPage="courses">
+          {canonicalUrl ? (
+            <JsonLd
+              data={buildCourseJsonLd({
+                config: shell.config,
+                course,
+                canonicalUrl,
+              })}
+            />
+          ) : null}
+          <JsonLd
+            data={buildBreadcrumbJsonLd(shell.config.effective_primary_hostname, [
+              { name: "Home", path: PUBLIC_PAGE_ROUTES.home },
+              { name: "Courses", path: PUBLIC_PAGE_ROUTES.courses },
+              { name: course.name, path: coursePath },
+            ])}
+          />
           <CourseDetailView
             config={shell.config}
             course={course}

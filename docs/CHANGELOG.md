@@ -14,6 +14,29 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-07 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-07-seo-metadata.md`
+
+**Built**
+
+- Added `publicSitemapSchema` (`src/features/website/seo.schema.ts`), `fetchPublicSitemap()` (`api.ts`, `cache: 'no-store'`), and exposed React `cache()`d `lookupPublicWebsiteConfig()` (`resolve.ts`).
+- Built pure SEO & structured data modules (`src/features/website/seo.ts`, `structured-data.ts`, `metadata.ts`) covering HTTPS canonical URLs, Open Graph, Twitter Card, tenant favicon/logo fallback, Google verification validation, robots directive parsing, XML sitemap builder (escaping, strict origin check, no fabricated `lastmod`/`priority`/`changefreq`, empty `<urlset>` when `noindex`), `robots.txt` builder, and XSS-safe JSON-LD serialization (`<`, `>`, `&`, `\u2028`, `\u2029`).
+- Added dynamic `no-store` Route Handlers: `src/app/sitemap.xml/route.ts` and `src/app/robots.txt/route.ts`.
+- Added `<JsonLd />` (`src/components/common/json-ld.tsx`), removed starter `src/app/favicon.ico`, and wired `generateMetadata()` + structured data (`EducationalOrganization`, `WebSite`, `WebPage`, `AboutPage`, `ContactPage`, `CollectionPage`, `Course`, `BreadcrumbList`) across all 7 public routes.
+- Added unit tests (`src/features/website/seo.test.ts`) and updated `package.json` test script (72/72 pass).
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Live search engine crawling, Google Search Console verification, and rich-result checks cannot be performed until production deployment (`WEB-FE-09`).
+
 ## WEB-FE-06 — 2026-12-24
 
 **Feature**

@@ -10,6 +10,10 @@ import {
 import { publicPagePayloadSchema } from "./page.schema.ts";
 import type { PublicPageLookupResult } from "./page.types.ts";
 import {
+  publicSitemapSchema,
+  type PublicSitemapLookupResult,
+} from "./seo.schema.ts";
+import {
   publicWebsiteConfigSchema,
   resolveWebsiteResponseSchema,
   websiteSlugSchema,
@@ -376,6 +380,63 @@ export async function fetchPublicCourse(
       slug: safeSlug,
       courseSlug: safeCourseSlug,
       errorCode: "COURSE_FETCH_ERROR",
+    };
+  }
+}
+
+/**
+ * Fetches tenant-scoped JSON sitemap inventory (`GET /v1/public/websites/:slug/sitemap`)
+ * via `backendRequest()` (`cache: 'no-store'`).
+ */
+export async function fetchPublicSitemap(
+  slug: string,
+  options: ResolveWebsiteOptions = {}
+): Promise<PublicSitemapLookupResult> {
+  const parsedSlug = websiteSlugSchema.safeParse(slug);
+  if (!parsedSlug.success) {
+    return { status: "not_found", slug };
+  }
+
+  const safeSlug = parsedSlug.data;
+
+  try {
+    const data = await backendRequest(
+      `/v1/public/websites/${encodeURIComponent(safeSlug)}/sitemap`,
+      {
+        schema: publicSitemapSchema,
+        baseUrl: options.baseUrl,
+        timeoutMs: options.timeoutMs,
+        signal: options.signal,
+      }
+    );
+
+    return { status: "available", data };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      if (error.status === 404) {
+        return { status: "not_found", slug: safeSlug };
+      }
+
+      if (
+        error.status === 403 ||
+        error.status === 410 ||
+        error.code === "WEBSITE_UNAVAILABLE" ||
+        error.code === "INSTITUTE_UNAVAILABLE"
+      ) {
+        return { status: "unavailable", slug: safeSlug };
+      }
+
+      return {
+        status: "service_error",
+        slug: safeSlug,
+        errorCode: error.code,
+      };
+    }
+
+    return {
+      status: "service_error",
+      slug: safeSlug,
+      errorCode: "SITEMAP_FETCH_ERROR",
     };
   }
 }

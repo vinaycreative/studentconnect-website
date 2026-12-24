@@ -2,11 +2,39 @@ export {
   fetchPublicCourse,
   fetchPublicCourses,
   fetchPublicPage,
+  fetchPublicSitemap,
   fetchPublicWebsiteConfig,
   resolveWebsiteByHostname,
   type FetchPublicCoursesOptions,
   type ResolveWebsiteOptions,
 } from "./api.ts";
+export {
+  publicSitemapSchema,
+  type PublicSitemapLookupResult,
+  type PublicSitemapPayload,
+  type PublicSitemapUrl,
+} from "./seo.schema.ts";
+export {
+  buildCanonicalOrigin,
+  buildCanonicalUrl,
+  buildNoIndexMetadata,
+  buildRobotsTxt,
+  buildWebsitePageMetadata,
+  buildXmlSitemap,
+  escapeXml,
+  parseRobotsDirective,
+  resolveAbsolutePublicAssetUrl,
+  sanitizeVerificationToken,
+  type BuildWebsitePageMetadataInput,
+} from "./seo.ts";
+export {
+  buildBreadcrumbJsonLd,
+  buildCourseJsonLd,
+  buildOrganizationJsonLd,
+  buildWebPageJsonLd,
+  buildWebSiteJsonLd,
+  serializeJsonLd,
+} from "./structured-data.ts";
 export {
   coursePaginationSchema,
   courseSlugSchema,
@@ -49,6 +77,7 @@ export {
   lookupPublicCourse,
   lookupPublicCourses,
   lookupPublicPage,
+  lookupPublicWebsiteConfig,
   resolvePublicWebsiteShell,
   resolveWebsiteForRoute,
 } from "./resolve.ts";

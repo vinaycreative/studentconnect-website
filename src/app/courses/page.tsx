@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/common/json-ld";
 import { WebsiteStatusScreen } from "@/components/common/website-status-screen";
 import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalOrigin,
+  buildWebPageJsonLd,
   lookupPublicCourses,
   lookupPublicPage,
   PUBLIC_PAGE_ROUTES,
@@ -8,6 +13,7 @@ import {
   WebsiteServiceError,
   type RouteSearchParams,
 } from "@/features/website";
+import { generateTenantPageMetadata } from "@/features/website/metadata";
 import { PageHeader } from "@/templates/modern/page-header";
 import { SectionRenderer } from "@/templates/modern/sections";
 import { CourseCatalogView } from "@/templates/modern/views/course-catalog-view";
@@ -17,6 +23,14 @@ import {
 } from "@/templates/registry";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return generateTenantPageMetadata({
+    page: "courses",
+    pathname: PUBLIC_PAGE_ROUTES.courses,
+    fallbackTitle: "Courses",
+  });
+}
 
 const CATALOG_PAGE_SIZE = 12;
 
@@ -69,9 +83,28 @@ export default async function CoursesPage({
   }
 
   const title = pageResult.data.title?.trim() || "Courses";
+  const origin = buildCanonicalOrigin(shell.config.effective_primary_hostname);
 
   return (
     <WebsiteTemplateShell config={shell.config} currentPage="courses">
+      {origin ? (
+        <JsonLd
+          data={buildWebPageJsonLd({
+            type: "CollectionPage",
+            name: pageResult.data.seo.title || title,
+            description: pageResult.data.seo.description,
+            canonicalUrl: `${origin}${PUBLIC_PAGE_ROUTES.courses}`,
+            siteName: shell.config.branding.display_name,
+            siteUrl: `${origin}/`,
+          })}
+        />
+      ) : null}
+      <JsonLd
+        data={buildBreadcrumbJsonLd(shell.config.effective_primary_hostname, [
+          { name: "Home", path: PUBLIC_PAGE_ROUTES.home },
+          { name: title, path: PUBLIC_PAGE_ROUTES.courses },
+        ])}
+      />
       <PageHeader
         title={title}
         breadcrumbs={[

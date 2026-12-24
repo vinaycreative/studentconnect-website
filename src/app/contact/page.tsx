@@ -1,16 +1,23 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/common/json-ld";
 import { Section } from "@/components/common/section";
 import { WebsiteStatusScreen } from "@/components/common/website-status-screen";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdmissionEnquiryForm } from "@/features/enquiries/components/admission-enquiry-form";
 import { loadEnquiryFormOptions } from "@/features/enquiries/load-options";
 import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalOrigin,
+  buildOrganizationJsonLd,
+  buildWebPageJsonLd,
   lookupPublicPage,
   PUBLIC_PAGE_ROUTES,
   resolvePublicWebsiteShell,
   WebsiteServiceError,
   type RouteSearchParams,
 } from "@/features/website";
+import { generateTenantPageMetadata } from "@/features/website/metadata";
 import { PageHeader } from "@/templates/modern/page-header";
 import { SectionRenderer } from "@/templates/modern/sections";
 import { ContactDetailsBand } from "@/templates/modern/views/contact-details-band";
@@ -20,6 +27,14 @@ import {
 } from "@/templates/registry";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return generateTenantPageMetadata({
+    page: "contact",
+    pathname: PUBLIC_PAGE_ROUTES.contact,
+    fallbackTitle: "Contact",
+  });
+}
 
 function firstParam(raw: string | string[] | undefined): string | null {
   if (typeof raw === "string" && raw.trim()) {
@@ -64,8 +79,29 @@ export default async function ContactPage({
       const initialCourseSlug = firstParam(resolvedSearch.course);
       const initialBranchRef = firstParam(resolvedSearch.branch);
 
+      const origin = buildCanonicalOrigin(shell.config.effective_primary_hostname);
+
       return (
         <WebsiteTemplateShell config={shell.config} currentPage="contact">
+          <JsonLd data={buildOrganizationJsonLd(shell.config)} />
+          {origin ? (
+            <JsonLd
+              data={buildWebPageJsonLd({
+                type: "ContactPage",
+                name: pageResult.data.seo.title || title,
+                description: pageResult.data.seo.description,
+                canonicalUrl: `${origin}${PUBLIC_PAGE_ROUTES.contact}`,
+                siteName: shell.config.branding.display_name,
+                siteUrl: `${origin}/`,
+              })}
+            />
+          ) : null}
+          <JsonLd
+            data={buildBreadcrumbJsonLd(shell.config.effective_primary_hostname, [
+              { name: "Home", path: PUBLIC_PAGE_ROUTES.home },
+              { name: title, path: PUBLIC_PAGE_ROUTES.contact },
+            ])}
+          />
           <PageHeader
             title={title}
             breadcrumbs={[
