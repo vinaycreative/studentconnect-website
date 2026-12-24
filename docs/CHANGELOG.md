@@ -14,6 +14,32 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-02 — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-02-tenant-resolution.md`
+
+**Built**
+
+- Implemented server-only multi-tenant hostname normalization, validation, trusted `Host`-only header parsing (ignoring `X-Forwarded-Host`/override headers), and validated canonical redirect URL builder (`src/features/website/hostname.ts`, `schema.ts`, `types.ts`).
+- Implemented stateless backend resolution service (`src/features/website/api.ts`) calling `GET /v1/public/websites/resolve` via `src/lib/http.ts` (`cache: 'no-store'`), verifying echoed `requested_hostname`, preserving collapsed `404 WEBSITE_NOT_FOUND` behavior, and failing closed on backend/contract errors.
+- Integrated single-render request-scoped deduplication via React `cache()` (`src/features/website/resolve.ts`) with no global mutable state, no middleware/`proxy.ts`, and no persistent caching.
+- Added reusable neutral status screens (`src/components/common/website-status-screen.tsx`) for `not_found`, `unavailable`, and `service_error`, wired into `src/app/not-found.tsx` and `src/app/error.tsx`, plus minimal temporary confirmation screen (`src/features/website/components/resolved-website-screen.tsx`).
+- Updated `src/app/page.tsx` and added `src/app/[...slug]/page.tsx` to preserve valid paths and query parameters during `308` HTTPS canonical redirects from secondary hostnames while returning `404` for unimplemented inner paths on primary hostnames.
+- Added 19 new unit/security tests (`src/features/website/hostname.test.ts`, `src/features/website/api.test.ts`) and updated `package.json` `test` script (36/36 total pass).
+- Verified `npm test` (36/36), `npm run typecheck`, `npm run lint` (0 errors/warnings), `npm run build`, 12 end-to-end `next start` checks against an isolated multi-tenant stub backend and the live `http://localhost:4000` backend (unknown-host `404`).
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[004]`).
+
+**Known bugs / notes**
+
+- Backend `GET /v1/public/websites/resolve` still omits `Cache-Control: no-store` and emits `ETag` (confirmed live); frontend enforces `cache: 'no-store'`.
+- Backend `tldts.parse()` rejects special-use `*.localhost` hostnames; use real `Host` headers / `/etc/hosts` or `*.localtest.me` for local backend tests.
+- Interactive visual browser check across mobile/desktop viewports was not run in this session.
+
 ## WEB-FE-01 — 2026-12-24
 
 **Feature**
