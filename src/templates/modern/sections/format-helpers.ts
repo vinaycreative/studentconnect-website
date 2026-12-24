@@ -7,10 +7,15 @@ import {
   Users,
 } from "lucide-react";
 import type {
+  EnquiryBranchOption,
+  EnquiryCourseOption,
+} from "@/features/enquiries";
+import type {
   HeroCtaAction,
   HighlightIconKey,
   PublicCourse,
   PublicOpeningHoursDay,
+  PublicPrivacySection,
   PublicWebsiteConfig,
 } from "@/features/website";
 import { PUBLIC_PAGE_ROUTES } from "@/features/website";
@@ -20,16 +25,28 @@ export interface SectionRenderContext {
   displayName: string;
   contact: PublicWebsiteConfig["contact"];
   leadGenerationEnabled: boolean;
+  successMessage: string;
+  privacySections: PublicPrivacySection[];
   mobileCallEnabled: boolean;
   emailEnabled: boolean;
   whatsappEnabled: boolean;
   hasAboutPage: boolean;
   hasCoursesPage: boolean;
   hasContactPage: boolean;
+  enquiryCourses: readonly EnquiryCourseOption[];
+  enquiryBranches: readonly EnquiryBranchOption[];
+  initialCourseSlug?: string | null;
+  initialBranchRef?: string | null;
 }
 
 export function buildSectionContext(
-  config: PublicWebsiteConfig
+  config: PublicWebsiteConfig,
+  options: {
+    enquiryCourses?: readonly EnquiryCourseOption[];
+    enquiryBranches?: readonly EnquiryBranchOption[];
+    initialCourseSlug?: string | null;
+    initialBranchRef?: string | null;
+  } = {}
 ): SectionRenderContext {
   const navPages = new Set(
     config.navigation.filter((item) => item.visible).map((item) => item.page)
@@ -40,12 +57,18 @@ export function buildSectionContext(
     displayName: config.branding.display_name,
     contact: config.contact,
     leadGenerationEnabled: config.lead_generation.enabled,
+    successMessage: config.lead_generation.success_message,
+    privacySections: config.privacy.sections,
     mobileCallEnabled: config.lead_generation.mobile_call_enabled,
     emailEnabled: config.lead_generation.email_enabled,
     whatsappEnabled: config.lead_generation.floating_whatsapp_enabled,
     hasAboutPage: navPages.has("about"),
     hasCoursesPage: navPages.has("courses"),
     hasContactPage: navPages.has("contact"),
+    enquiryCourses: options.enquiryCourses ?? [],
+    enquiryBranches: options.enquiryBranches ?? [],
+    initialCourseSlug: options.initialCourseSlug,
+    initialBranchRef: options.initialBranchRef,
   };
 }
 

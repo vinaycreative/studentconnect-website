@@ -3,6 +3,7 @@ import { ArrowRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { Section } from "@/components/common/section";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { AdmissionEnquiryForm } from "@/features/enquiries/components/admission-enquiry-form";
 import {
   buildMailtoHref,
   buildTelHref,
@@ -158,13 +159,13 @@ export function AdmissionEnquirySection({
           className={cn(
             "grid gap-8 p-6 sm:p-8 md:p-10",
             section.presentation === "full" &&
-              "grid-cols-1 items-center lg:grid-cols-12"
+              "grid-cols-1 items-start lg:grid-cols-12"
           )}
         >
           <div
             className={cn(
               "space-y-4",
-              section.presentation === "full" && "lg:col-span-7",
+              section.presentation === "full" && "lg:col-span-5",
               section.layout === "centered" &&
                 section.presentation !== "full" &&
                 "mx-auto max-w-2xl text-center"
@@ -186,7 +187,7 @@ export function AdmissionEnquirySection({
                   "justify-center"
               )}
             >
-              {ctaHref ? (
+              {ctaHref && section.presentation !== "full" ? (
                 <Link
                   href={ctaHref}
                   className={cn(
@@ -198,20 +199,26 @@ export function AdmissionEnquirySection({
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ) : null}
-              {section.presentation === "compact" ? contactActions : null}
+              {section.presentation === "compact" ||
+              section.presentation === "full"
+                ? contactActions
+                : null}
             </div>
           </div>
 
           {section.presentation === "full" ? (
-            <div className="space-y-4 rounded-[var(--radius-card)] border border-border bg-surface-tinted p-6 lg:col-span-5">
-              <h3 className="text-sm font-semibold tracking-tight text-foreground">
-                Connect directly
-              </h3>
-              {contactActions ?? (
-                <p className="text-sm text-muted-foreground">
-                  Online admission enquiry submission is coming soon.
-                </p>
-              )}
+            <div className="space-y-4 rounded-[var(--radius-card)] border border-border bg-background p-5 sm:p-6 lg:col-span-7">
+              <AdmissionEnquiryForm
+                displayName={context.displayName}
+                enabled={context.leadGenerationEnabled}
+                successMessage={context.successMessage}
+                privacySections={context.privacySections}
+                courses={context.enquiryCourses}
+                branches={context.enquiryBranches}
+                initialCourseSlug={context.initialCourseSlug}
+                initialBranchRef={context.initialBranchRef}
+                submitLabel={ctaLabel}
+              />
             </div>
           ) : null}
         </CardContent>

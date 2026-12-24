@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-05 — Public Pages, Course Catalog & Course Details (Complete, uncommitted)
+- **Current Task:** WEB-FE-06 — Admission Enquiry Forms & Contact Actions (Complete, uncommitted)
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-05-public-pages`
-- **Current Phase:** Feature development — WEB-FE-05 complete (uncommitted per user instruction); ready for WEB-FE-06
+- **Active Branch:** `feature/web-fe-06-admission-enquiry`
+- **Current Phase:** Feature development — WEB-FE-06 complete (uncommitted per user instruction); ready for WEB-FE-07
 - **Human Approval Required:** NO
-- **Blocked:** No WEB-FE-05 blocker; existing WEB-FE-08 preview-auth decision remains open
+- **Blocked:** No WEB-FE-06 blocker; existing WEB-FE-08 preview-auth decision remains open
 
 ## Foundation
 
@@ -34,8 +34,8 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability | Completed | `feature/web-fe-02-tenant-resolution` | `docs/features/web-fe-02-tenant-resolution.md` | Trusted `Host`-only resolution, `no-store` + React `cache()`, canonical `308` HTTPS redirects, fail-closed `404`/`unavailable`/`service_error` screens, temp resolved screen. 36/36 unit tests + live/stub `next start` verified. |
 | WEB-FE-03 — Website Template, Branding, Header & Footer | Completed | `feature/web-fe-03-website-template` | `docs/features/web-fe-03-website-template.md` | `modern` template registry, global config fetch (`no-store`), scoped brand/font tokens, same-origin asset proxy, header/footer variants, mobile nav, privacy dialog. Merged to `features/website` (`85ddb06`). |
 | WEB-FE-04 — Homepage & Dynamic Section Rendering | Completed | `feature/web-fe-04-homepage-sections` | `docs/features/web-fe-04-homepage-sections.md` | Public page schema/API (`no-store`), pure `SectionRenderer` covering all 10 section types, variants, carousel, safe filtering, unsupported-section skipping. Merged to `features/website` (`05514fc`). |
-| WEB-FE-05 — Public Pages, Course Catalog & Course Details | Completed (uncommitted) | `feature/web-fe-05-public-pages` | `docs/features/web-fe-05-public-pages.md` | `/about`, `/courses` (paginated), `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`, shared `CourseCard` & `PageHeader`, course APIs (`no-store`). 57/57 tests + E2E stub/live pass. |
-| WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Planned | — | — | `POST /v1/public/websites/:slug/enquiries` + direct contact links. |
+| WEB-FE-05 — Public Pages, Course Catalog & Course Details | Completed | `feature/web-fe-05-public-pages` | `docs/features/web-fe-05-public-pages.md` | `/about`, `/courses` (paginated), `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`, shared `CourseCard` & `PageHeader`, course APIs (`no-store`). Merged to `features/website` (`9047fee`). |
+| WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Completed (uncommitted) | `feature/web-fe-06-admission-enquiry` | `docs/features/web-fe-06-admission-enquiry.md` | Same-origin `POST /api/enquiries`, reusable `<AdmissionEnquiryForm />`, consent/privacy, non-PII attribution, honeypot, idempotency, floating/mobile contact bar. 63/63 tests + E2E stub/live pass. |
 | WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Planned | — | — | Metadata, canonicals, OG, verification, `/sitemap.xml`, `/robots.txt`, JSON-LD. |
 | WEB-FE-08 — CRM Preview Integration & Visual Parity | Planned | — | — | Needs approved cross-app preview auth contract first. |
 | WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Planned | — | — | Depends on live Vercel wildcard DNS/TLS & backend provider env setup. |
@@ -43,11 +43,11 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 
 ## Current Focus
 
-`WEB-FE-05 — Public Pages, Course Catalog & Course Details` is complete on `feature/web-fe-05-public-pages` (left uncommitted per user instruction).
+`WEB-FE-06 — Admission Enquiry Forms & Contact Actions` is complete on `feature/web-fe-06-admission-enquiry` (left uncommitted per user instruction).
 
 ## Next
 
-1. Start **`WEB-FE-06 — Admission Enquiry Forms & Contact Actions`** integrating `POST /v1/public/websites/:slug/enquiries` into `/contact` and `AdmissionEnquirySection` (resolve CORS / rate-limit IP proxy decision).
+1. Start **`WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data`** using resolved global/page/course `seo` payloads and `GET /v1/public/websites/:slug/sitemap`.
 
 ## Do NOT Touch / Already Locked
 
