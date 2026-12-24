@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** BOOT-03 — Design System (Complete)
+- **Current Task:** WEB-FE-01 — Public API Documentation Synchronization (Complete)
 - **Base Branch:** `main` (`dev` branch also exists)
-- **Active Branch:** `setup`
-- **Current Phase:** Bootstrap complete — ready for feature development (`WEB-FE-01`)
-- **Human Approval Required:** NO (awaiting next user request; do not start `WEB-FE-01` automatically)
-- **Blocked:** NO blocker for `WEB-FE-01`; interactive Chrome browser check unavailable (`DevToolsActivePort` missing)
+- **Active Branch:** `feature/web-fe-01-api-documentation-sync`
+- **Current Phase:** Feature development — WEB-FE-01 complete; ready for WEB-FE-02
+- **Human Approval Required:** NO
+- **Blocked:** No WEB-FE-01 blocker; existing WEB-FE-08 preview-auth decision remains open
 
 ## Foundation
 
@@ -30,7 +30,7 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | BOOT-01 — Project Understanding | Completed | `setup` | `docs/PROJECT.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md` | Populated from prompt + verified `studentconnect-backend` & `studentconnect-crm` source. |
 | BOOT-02 — Project / Code Setup | Completed | `setup` | `docs/ARCHITECTURE.md`, `docs/CHANGELOG.md` | `src/` layout, `zod@^4.6.7`, `no-store` Next config, `env.ts`, `http.ts`, 11/11 tests, typecheck, lint, build & live `/health` pass. |
 | BOOT-03 — Design System | Completed (Build/HTTP/Unit Verified; Interactive Browser Check Pending) | `setup` | `docs/DESIGN.md`, `docs/CHANGELOG.md` | Branding tokens, WCAG contrast engine, 3-font registry (Inter-only preload), 2 layout + 11 UI primitives, dev-only `/design-system` (404 in prod). 17/17 tests, typecheck, lint, build pass. |
-| WEB-FE-01 — Public API Documentation Synchronization | Planned | — | — | **Next feature** after `PROJECT READY`. |
+| WEB-FE-01 — Public API Documentation Synchronization | Completed | `feature/web-fe-01-api-documentation-sync` | `docs/features/web-fe-01-public-api-documentation-sync.md`, `docs/api/` | Synced eight public backend endpoints and authenticated draft preview from `feat/websites@963747d`; recorded backend documentation discrepancies. |
 | WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability | Planned | — | — | Trusted resolve, canonical redirects, fail-closed 404. |
 | WEB-FE-03 — Website Template, Branding, Header & Footer | Planned | — | — | `modern` template, tokens, header/nav/footer. |
 | WEB-FE-04 — Homepage & Dynamic Section Rendering | Planned | — | — | 10 backend-supported sections in published order/variants. |
@@ -43,12 +43,11 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 
 ## Current Focus
 
-`BOOT-03 — Design System` is complete on branch `setup`. All three bootstrap stages are complete (`PROJECT READY`).
+`WEB-FE-01 — Public API Documentation Synchronization` is complete on `feature/web-fe-01-api-documentation-sync`. All three bootstrap stages are complete (`PROJECT READY`).
 
 ## Next
 
-1. Optionally spot-check `http://localhost:3002/design-system` visually across mobile (390px) and desktop (1280px) viewports, fixture switching, and `MobileNavDrawer` Escape/focus behavior.
-2. Start **`WEB-FE-01 — Public API Documentation Synchronization`** on a feature branch when requested.
+1. Start **`WEB-FE-02 — Multi-Tenant Hostname Resolution & Availability`** using `docs/api/public-websites.md`.
 
 ## Do NOT Touch / Already Locked
 
