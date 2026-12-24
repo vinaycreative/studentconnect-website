@@ -1,12 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
+  // Conservative defaults for multi-tenant safety: disable persistent component caching
+  // and image optimization caching until tenant isolation & revocation invalidation are verified.
+  cacheComponents: false,
+  partialPrefetching: false,
+  images: {
+    unoptimized: true,
+  },
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

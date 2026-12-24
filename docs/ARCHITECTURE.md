@@ -268,13 +268,14 @@ docs/
 - ESLint `^10` (`eslint-config-next` `16.5.3`)
 - Package manager: `npm` (`package-lock.json`), matching `studentconnect-backend` and `studentconnect-crm`.
 
-**Approved to add during Stage 2 (`Project / Code Setup`) or when first required (NOT installed during Project Understanding):**
-- `lucide-react` — icons (matches CRM ecosystem)
-- `next/font` — built into Next.js; approved font registry (`modern-sans`, `classic-serif`, `geometric-sans`) without arbitrary user font URLs
-- `next/image` — built into Next.js, **subject to media revocation/no-store requirements** (see Caching Strategy & Open Decisions; default image optimization caching must not serve revoked assets)
-- `zod` — runtime validation of backend responses, env config, and form schemas (`studentconnect-backend` and `studentconnect-crm` use Zod `^4.x`)
-- `react-hook-form` (+ `@hookform/resolvers`) — admission enquiry forms when implemented
-- `shadcn/ui` primitives (copy-in components under `src/components/ui/`, aligned with `studentconnect-crm` `base-nova` / `@base-ui/react` or project Design System decision in Stage 3)
+- **Already installed & active in Stage 2 (`BOOT-02`):**
+  - `zod` (`^4.6.7`) — runtime validation of env config and backend response envelopes (matches `studentconnect-backend` and `studentconnect-crm`).
+- **Approved to add when first required (Stage 3 / feature work):**
+  - `lucide-react` — icons (matches CRM ecosystem)
+  - `next/font` — built into Next.js; approved font registry (`modern-sans`, `classic-serif`, `geometric-sans`) without arbitrary user font URLs
+  - `next/image` — built into Next.js, **subject to media revocation/no-store requirements** (currently configured with `images: { unoptimized: true }` in `next.config.ts`)
+  - `react-hook-form` (+ `@hookform/resolvers`) — admission enquiry forms when implemented
+  - `shadcn/ui` primitives (copy-in components under `src/components/ui/`, aligned with `studentconnect-crm` `base-nova` / `@base-ui/react` or project Design System decision in Stage 3)
 
 **Explicitly NOT required initially (do not install without approved decision):**
 - Axios
@@ -315,7 +316,7 @@ docs/
 - **Conservative `no-store` initially across all public data and media.**
 - Backend explicitly returns `Cache-Control: no-store, max-age=0` on content, sitemap, course, media, and enquiry routes to guarantee immediate enforcement of unpublication, suspension, entitlement loss, consent withdrawal, asset revocation, course ineligibility, and domain disconnection.
 - *Verified backend note:* `GET /v1/public/websites/resolve` currently omits an explicit `Cache-Control: no-store` header in `website-domains.routes.ts`; this frontend must still pass `cache: 'no-store'` on resolution fetches.
-- **Important Stage 2 finding:** The current CNA-generated `next.config.ts` enables `cacheComponents: true` and `partialPrefetching: true`. These must be reviewed and disabled/configured in Stage 2 so Next.js does not cache rendered responses or components across tenants or bypass live safety checks.
+- **Implemented in Stage 2 (`BOOT-02`):** `next.config.ts` disables `cacheComponents` (`false`) and `partialPrefetching` (`false`), disables `poweredByHeader`, and sets `images: { unoptimized: true }` so Next.js does not persist component or optimized-image caches across tenants or past revocation.
 - **Media caching constraint:** `GET /v1/public/websites/:slug/assets/:assetId` is `no-store` for live revocation. Do not route revoked-eligible images through persistent `/_next/image` disk/CDN caches without a verified invalidation mechanism.
 - Persistent/ISR caching may only be introduced later via an approved Architectural Change with proven tenant-keyed isolation and invalidation coverage.
 
@@ -333,7 +334,7 @@ docs/
 
 ### Feature folders
 
-**Target layout (proposed — note current CNA repo has root `app/`; migrating to `src/` is a Stage 2 structural action awaiting approval):**
+**Current active foundation (`BOOT-02`) creates only `src/app/` and `src/lib/`. Target layout as features are added:**
 
 ```text
 src/
