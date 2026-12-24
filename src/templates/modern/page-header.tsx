@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Section } from "@/components/common/section";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 
 export interface BreadcrumbItem {
   label: string;
@@ -11,12 +12,14 @@ export interface PageHeaderProps {
   title: string;
   description?: string | null;
   breadcrumbs?: readonly BreadcrumbItem[];
+  previewMode?: boolean;
 }
 
 export function PageHeader({
   title,
   description,
   breadcrumbs,
+  previewMode = false,
 }: PageHeaderProps) {
   return (
     <Section
@@ -43,7 +46,11 @@ export function PageHeader({
                     ) : null}
                     {item.href && !isLast ? (
                       <Link
-                        href={item.href}
+                        href={
+                          previewMode
+                            ? prefixPreviewHref(item.href, "/preview")
+                            : item.href
+                        }
                         className="rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {item.label}

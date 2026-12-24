@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Container } from "@/components/common/container";
 import { Separator } from "@/components/ui/separator";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import {
   buildMailtoHref,
   buildTelHref,
@@ -24,6 +25,7 @@ import { PrivacyPolicyDialog } from "./privacy-policy-dialog";
 
 export interface ModernFooterProps {
   config: PublicWebsiteConfig;
+  previewMode?: boolean;
 }
 
 const SOCIAL_LABELS: Record<SocialPlatform, string> = {
@@ -38,12 +40,19 @@ const SOCIAL_LABELS: Record<SocialPlatform, string> = {
  * Supports backend-configured `standard`, `columns`, and `minimal` layouts.
  * Renders only actual published, eligible, and validated fields — never fabricates data.
  */
-export function ModernFooter({ config }: ModernFooterProps) {
+export function ModernFooter({
+  config,
+  previewMode = false,
+}: ModernFooterProps) {
   const layout = config.footer.layout;
   const description = config.footer.institute_description.trim();
-  const quickLinks = config.footer.show_quick_links
+  const quickLinks = (config.footer.show_quick_links
     ? getVisibleNavigation(config.navigation)
-    : [];
+    : []
+  ).map((item) => ({
+    ...item,
+    href: previewMode ? prefixPreviewHref(item.href, "/preview") : item.href,
+  }));
 
   const phoneHref = config.footer.show_contact
     ? buildTelHref(config.contact.phone)
@@ -86,40 +95,76 @@ export function ModernFooter({ config }: ModernFooterProps) {
       <ul className="space-y-2.5 text-sm text-muted-foreground">
         {phoneHref && phoneLabel ? (
           <li>
-            <a
-              href={phoneHref}
-              className="inline-flex items-start gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{phoneLabel}</span>
-            </a>
+            {previewMode ? (
+              <span
+                aria-disabled="true"
+                title="Disabled in draft preview"
+                className="inline-flex cursor-not-allowed items-start gap-2 rounded-sm"
+              >
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{phoneLabel}</span>
+              </span>
+            ) : (
+              <a
+                href={phoneHref}
+                className="inline-flex items-start gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{phoneLabel}</span>
+              </a>
+            )}
           </li>
         ) : null}
         {emailHref && emailLabel ? (
           <li>
-            <a
-              href={emailHref}
-              className="inline-flex items-start gap-2 break-all rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>{emailLabel}</span>
-            </a>
+            {previewMode ? (
+              <span
+                aria-disabled="true"
+                title="Disabled in draft preview"
+                className="inline-flex cursor-not-allowed items-start gap-2 break-all rounded-sm"
+              >
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{emailLabel}</span>
+              </span>
+            ) : (
+              <a
+                href={emailHref}
+                className="inline-flex items-start gap-2 break-all rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span>{emailLabel}</span>
+              </a>
+            )}
           </li>
         ) : null}
         {whatsAppHref ? (
           <li>
-            <a
-              href={whatsAppHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-start gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-            >
-              <MessageCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                aria-hidden="true"
-              />
-              <span>WhatsApp</span>
-            </a>
+            {previewMode ? (
+              <span
+                aria-disabled="true"
+                title="Disabled in draft preview"
+                className="inline-flex cursor-not-allowed items-start gap-2 rounded-sm"
+              >
+                <MessageCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>WhatsApp</span>
+              </span>
+            ) : (
+              <a
+                href={whatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-start gap-2 rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+              >
+                <MessageCircle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                  aria-hidden="true"
+                />
+                <span>WhatsApp</span>
+              </a>
+            )}
           </li>
         ) : null}
         {address ? (
@@ -165,15 +210,26 @@ export function ModernFooter({ config }: ModernFooterProps) {
         <ul className="flex flex-wrap gap-2">
           {socialLinks.map((link, index) => (
             <li key={`${link.platform}-${index}`}>
-              <a
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-              >
-                <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                {SOCIAL_LABELS[link.platform]}
-              </a>
+              {previewMode ? (
+                <span
+                  aria-disabled="true"
+                  title="Disabled in draft preview"
+                  className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground"
+                >
+                  <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {SOCIAL_LABELS[link.platform]}
+                </span>
+              ) : (
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                >
+                  <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {SOCIAL_LABELS[link.platform]}
+                </a>
+              )}
             </li>
           ))}
         </ul>
@@ -188,7 +244,7 @@ export function ModernFooter({ config }: ModernFooterProps) {
       >
         <Container className="flex flex-col gap-4 py-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-            <ModernBrandMark config={config} size="compact" />
+            <ModernBrandMark config={config} size="compact" previewMode={previewMode} />
             <p className="text-xs text-muted-foreground">{copyrightText}</p>
           </div>
 
@@ -214,14 +270,24 @@ export function ModernFooter({ config }: ModernFooterProps) {
               <ul className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 {socialLinks.map((link, index) => (
                   <li key={`${link.platform}-${index}`}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-                    >
-                      {SOCIAL_LABELS[link.platform]}
-                    </a>
+                    {previewMode ? (
+                      <span
+                        aria-disabled="true"
+                        title="Disabled in draft preview"
+                        className="cursor-not-allowed rounded-sm text-muted-foreground"
+                      >
+                        {SOCIAL_LABELS[link.platform]}
+                      </span>
+                    ) : (
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                      >
+                        {SOCIAL_LABELS[link.platform]}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -254,7 +320,7 @@ export function ModernFooter({ config }: ModernFooterProps) {
           )}
         >
           <div className="space-y-3">
-            <ModernBrandMark config={config} />
+            <ModernBrandMark config={config} previewMode={previewMode} />
             {description ? (
               <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
                 {description}
@@ -264,15 +330,26 @@ export function ModernFooter({ config }: ModernFooterProps) {
               <ul className="flex flex-wrap gap-2 pt-1">
                 {socialLinks.map((link, index) => (
                   <li key={`${link.platform}-${index}`}>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-                    >
-                      <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                      {SOCIAL_LABELS[link.platform]}
-                    </a>
+                    {previewMode ? (
+                      <span
+                        aria-disabled="true"
+                        title="Disabled in draft preview"
+                        className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                      >
+                        <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        {SOCIAL_LABELS[link.platform]}
+                      </span>
+                    ) : (
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-[var(--radius-control)] border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+                      >
+                        <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                        {SOCIAL_LABELS[link.platform]}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

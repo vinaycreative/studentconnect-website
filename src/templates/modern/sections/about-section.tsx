@@ -9,8 +9,11 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  prefixPreviewHref,
+  resolveDisplayAssetSrc,
+} from "@/features/preview/helpers";
+import {
   PUBLIC_PAGE_ROUTES,
-  resolvePublicAssetProxySrc,
   type AboutSectionData,
 } from "@/features/website";
 import { cn } from "@/lib/utils";
@@ -30,7 +33,11 @@ export function AboutSection({ section, context, tone }: AboutSectionProps) {
   const facilities = section.facilities.filter(
     (item) => item.title.trim() || item.description.trim()
   );
-  const imageAsset = resolvePublicAssetProxySrc(section.image_url, context.slug);
+  const imageAsset = resolveDisplayAssetSrc(
+    section.image_url,
+    context.slug,
+    context.previewMode
+  );
   const imageAlt =
     section.image_alt_text?.trim() ||
     section.heading?.trim() ||
@@ -76,7 +83,7 @@ export function AboutSection({ section, context, tone }: AboutSectionProps) {
       {context.hasAboutPage ? (
         <div className={cn(isCentered && "flex justify-center")}>
           <Link
-            href={PUBLIC_PAGE_ROUTES.about}
+            href={prefixPreviewHref(PUBLIC_PAGE_ROUTES.about, context.basePath ?? "")}
             className={buttonVariants({ variant: "outline", size: "default" })}
           >
             Learn more

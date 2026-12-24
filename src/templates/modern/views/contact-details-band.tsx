@@ -11,9 +11,13 @@ import {
 
 export interface ContactDetailsBandProps {
   config: PublicWebsiteConfig;
+  previewMode?: boolean;
 }
 
-export function ContactDetailsBand({ config }: ContactDetailsBandProps) {
+export function ContactDetailsBand({
+  config,
+  previewMode = false,
+}: ContactDetailsBandProps) {
   const phoneHref = config.lead_generation.mobile_call_enabled
     ? buildTelHref(config.contact.phone)
     : null;
@@ -93,14 +97,24 @@ export function ContactDetailsBand({ config }: ContactDetailsBandProps) {
                   {item.label}
                 </p>
                 {item.href ? (
-                  <a
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noopener noreferrer" : undefined}
-                    className="break-all text-sm font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {item.value}
-                  </a>
+                  previewMode ? (
+                    <span
+                      aria-disabled="true"
+                      title="Disabled in draft preview"
+                      className="cursor-not-allowed break-all text-sm font-medium text-muted-foreground"
+                    >
+                      {item.value}
+                    </span>
+                  ) : (
+                    <a
+                      href={item.href}
+                      target={item.external ? "_blank" : undefined}
+                      rel={item.external ? "noopener noreferrer" : undefined}
+                      className="break-all text-sm font-medium text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {item.value}
+                    </a>
+                  )
                 ) : (
                   <p className="text-sm font-medium text-foreground">
                     {item.value}

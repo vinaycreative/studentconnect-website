@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { usePreviewMode } from "@/features/preview/preview-context";
 import type { PublicPrivacySection } from "@/features/website";
 import { PrivacyPolicyDialog } from "@/templates/modern/privacy-policy-dialog";
 import { readSessionAttribution } from "../attribution";
@@ -57,6 +58,7 @@ export function AdmissionEnquiryForm({
   initialBranchRef,
   submitLabel = "Submit enquiry",
 }: AdmissionEnquiryFormProps) {
+  const previewMode = usePreviewMode();
   const idPrefix = useId();
   const initialSelection = useMemo(
     () =>
@@ -81,6 +83,7 @@ export function AdmissionEnquiryForm({
 
   const [fieldErrors, setFieldErrors] = useState<EnquiryFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [previewNotice, setPreviewNotice] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedMessage, setSubmittedMessage] = useState<string | null>(null);
 
@@ -172,10 +175,17 @@ export function AdmissionEnquiryForm({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (previewMode.enabled) {
+      setFormError(null);
+      setFieldErrors({});
+      setPreviewNotice("Preview mode: enquiry submission is disabled.");
+      return;
+    }
     if (isSubmitting) {
       return;
     }
 
+    setPreviewNotice(null);
     setFormError(null);
     setFieldErrors({});
 
@@ -279,6 +289,17 @@ export function AdmissionEnquiryForm({
       className="space-y-4"
       aria-label={`Admission enquiry form for ${displayName}`}
     >
+      {previewNotice ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-start gap-2.5 rounded-[var(--radius-control)] border border-border bg-surface-tinted px-4 py-3 text-sm text-foreground"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <span>{previewNotice}</span>
+        </div>
+      ) : null}
+
       {formError ? (
         <div
           role="alert"

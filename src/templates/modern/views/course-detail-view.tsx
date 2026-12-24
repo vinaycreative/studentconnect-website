@@ -7,8 +7,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
+  prefixPreviewHref,
+  resolveDisplayAssetSrc,
+} from "@/features/preview/helpers";
+import {
   PUBLIC_PAGE_ROUTES,
-  resolvePublicAssetProxySrc,
   type PublicCourse,
   type PublicWebsiteConfig,
 } from "@/features/website";
@@ -29,16 +32,20 @@ export interface CourseDetailViewProps {
   course: PublicCourse;
   /** Optional friendly branch info resolved strictly from eligible public branches. */
   branches?: readonly CourseBranchSummary[];
+  previewMode?: boolean;
 }
 
 export function CourseDetailView({
   config,
   course,
   branches = [],
+  previewMode = false,
 }: CourseDetailViewProps) {
-  const coverAsset = resolvePublicAssetProxySrc(
+  const basePath = previewMode ? "/preview" : "";
+  const coverAsset = resolveDisplayAssetSrc(
     course.cover_image_url,
-    config.slug
+    config.slug,
+    previewMode
   );
   const duration = formatCourseDuration(course.duration);
   const price = formatCoursePrice(course.price, config.contact.country_code);
@@ -46,7 +53,10 @@ export function CourseDetailView({
     (item) => item.title.trim() || item.description.trim()
   );
   const enquiryHref = config.lead_generation.enabled
-    ? `${PUBLIC_PAGE_ROUTES.contact}?course=${encodeURIComponent(course.slug)}`
+    ? prefixPreviewHref(
+        `${PUBLIC_PAGE_ROUTES.contact}?course=${encodeURIComponent(course.slug)}`,
+        basePath
+      )
     : null;
 
   return (
@@ -54,6 +64,7 @@ export function CourseDetailView({
       <PageHeader
         title={course.name}
         description={course.short_description.trim() || null}
+        previewMode={previewMode}
         breadcrumbs={[
           { label: "Home", href: PUBLIC_PAGE_ROUTES.home },
           { label: "Courses", href: PUBLIC_PAGE_ROUTES.courses },
@@ -209,7 +220,7 @@ export function CourseDetailView({
                 ) : null}
 
                 <Link
-                  href={PUBLIC_PAGE_ROUTES.courses}
+                  href={prefixPreviewHref(PUBLIC_PAGE_ROUTES.courses, basePath)}
                   className={cn(
                     buttonVariants({ variant: "outline", size: "default" }),
                     "w-full"

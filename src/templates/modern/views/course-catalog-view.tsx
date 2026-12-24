@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ResponsiveGrid, Section } from "@/components/common/section";
 import { buttonVariants } from "@/components/ui/button";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import {
   PUBLIC_PAGE_ROUTES,
   type PublicCourseCatalogPayload,
@@ -14,10 +15,16 @@ import { buildSectionContext } from "../sections/format-helpers";
 export interface CourseCatalogViewProps {
   config: PublicWebsiteConfig;
   catalog: PublicCourseCatalogPayload;
+  previewMode?: boolean;
 }
 
-export function CourseCatalogView({ config, catalog }: CourseCatalogViewProps) {
-  const context = buildSectionContext(config);
+export function CourseCatalogView({
+  config,
+  catalog,
+  previewMode = false,
+}: CourseCatalogViewProps) {
+  const basePath = previewMode ? "/preview" : "";
+  const context = buildSectionContext(config, { previewMode, basePath });
   const { items, pagination } = catalog;
   const hasPrev = pagination.offset > 0;
   const prevOffset = Math.max(0, pagination.offset - pagination.limit);
@@ -62,11 +69,12 @@ export function CourseCatalogView({ config, catalog }: CourseCatalogViewProps) {
               <div className="flex items-center gap-2">
                 {hasPrev ? (
                   <Link
-                    href={
+                    href={prefixPreviewHref(
                       prevOffset === 0
                         ? PUBLIC_PAGE_ROUTES.courses
-                        : `${PUBLIC_PAGE_ROUTES.courses}?offset=${prevOffset}`
-                    }
+                        : `${PUBLIC_PAGE_ROUTES.courses}?offset=${prevOffset}`,
+                      basePath
+                    )}
                     className={cn(
                       buttonVariants({ variant: "outline", size: "sm" }),
                       "min-h-[40px]"
@@ -78,7 +86,10 @@ export function CourseCatalogView({ config, catalog }: CourseCatalogViewProps) {
                 ) : null}
                 {hasNext ? (
                   <Link
-                    href={`${PUBLIC_PAGE_ROUTES.courses}?offset=${nextOffset}`}
+                    href={prefixPreviewHref(
+                      `${PUBLIC_PAGE_ROUTES.courses}?offset=${nextOffset}`,
+                      basePath
+                    )}
                     className={cn(
                       buttonVariants({ variant: "outline", size: "sm" }),
                       "min-h-[40px]"

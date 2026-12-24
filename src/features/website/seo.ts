@@ -257,6 +257,7 @@ export function buildRobotsTxt(input: {
     "User-agent: *",
     "Allow: /",
     "Disallow: /api/",
+    "Disallow: /preview/",
     "Disallow: /design-system",
   ];
 

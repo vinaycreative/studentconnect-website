@@ -6,6 +6,7 @@ import {
   SectionHeading,
 } from "@/components/common/section";
 import { buttonVariants } from "@/components/ui/button";
+import { prefixPreviewHref } from "@/features/preview/helpers";
 import {
   PUBLIC_PAGE_ROUTES,
   type FeaturedCoursesSectionData,
@@ -54,7 +55,7 @@ export function FeaturedCoursesSection({
           />
           {context.hasCoursesPage ? (
             <Link
-              href={PUBLIC_PAGE_ROUTES.courses}
+              href={prefixPreviewHref(PUBLIC_PAGE_ROUTES.courses, context.basePath ?? "")}
               className={buttonVariants({ variant: "outline", size: "default" })}
             >
               View all courses

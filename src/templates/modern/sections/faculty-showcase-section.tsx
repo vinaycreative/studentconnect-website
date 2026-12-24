@@ -7,10 +7,8 @@ import {
 } from "@/components/common/section";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  resolvePublicAssetProxySrc,
-  type FacultyShowcaseSectionData,
-} from "@/features/website";
+import { resolveDisplayAssetSrc } from "@/features/preview/helpers";
+import type { FacultyShowcaseSectionData } from "@/features/website";
 import { cn } from "@/lib/utils";
 import type { SectionRenderContext } from "./format-helpers";
 
@@ -60,9 +58,10 @@ export function FacultyShowcaseSection({
 
         <ResponsiveGrid columns={columns}>
           {section.faculty.map((member, index) => {
-            const photoAsset = resolvePublicAssetProxySrc(
+            const photoAsset = resolveDisplayAssetSrc(
               member.photo_url,
-              context.slug
+              context.slug,
+              context.previewMode
             );
             const experienceText =
               member.experience_years !== null && member.experience_years > 0

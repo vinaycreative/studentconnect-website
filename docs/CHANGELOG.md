@@ -14,6 +14,29 @@ Never edit old entries.
 - Reference decisions.
 - Note known bugs or gaps explicitly.
 
+## WEB-FE-08 (Frontend Preview Foundation & Fail-Closed Routes) — 2026-12-24
+
+**Feature**
+
+- `docs/features/web-fe-08-draft-preview.md`
+
+**Built**
+
+- Built `src/features/preview/` (`types.ts`, `schema.ts`, `helpers.ts`, `adapter.ts`, `api.ts`, `auth.ts`, `preview-context.tsx`, `components/preview-status-screen.tsx`, `components/preview-route-view.tsx`, `index.ts`) implementing pure draft snapshot projection (all 10 section types, draft order, disabled/unsupported handling, strict HTTPS/proxy asset validation, forced `noindex,nofollow,noarchive`), authenticated header-only `no-store` preview client, and fail-closed `authorizePreviewRequest()`.
+- Added minimal `previewMode` guards (default `false`) to `WebsiteTemplateShell`, `ModernWebsiteLayout`, header/footer/mobile nav, `PageHeader`, `FloatingContactActions`, `AdmissionEnquiryForm`, section components, and course/contact views: prefixes internal links with `/preview`, blocks `POST /api/enquiries` and `<AttributionCapture />`, and renders external contact/social/map actions inert without duplicating UI trees.
+- Added fail-closed `src/app/preview/page.tsx` and `src/app/preview/[...slug]/page.tsx`, scoped `/preview` & `/preview/:path*` `private, no-store, max-age=0` / `noindex, nofollow, noarchive` / `Referrer-Policy: no-referrer` / `CSP: frame-ancestors` headers in `next.config.ts`, and `Disallow: /preview/` in `robots.txt`.
+- Added unit tests (`src/features/preview/preview.test.ts`, updated `seo.test.ts` and `package.json`): 80/80 pass, typecheck/lint/build pass, and live `next start` header/isolation checks pass.
+- Left changes uncommitted and unpushed per user instruction.
+
+**Decisions**
+
+- None (aligned with `DECISIONS.md` `[001]`–`[007]`).
+
+**Known bugs / notes**
+
+- Live cross-app CRM launch & browser visual-parity checks remain blocked on missing backend preview-session exchange and draft asset streaming endpoints.
+- `next.config.ts` `headers()` evaluates `CRM_PREVIEW_ALLOWED_ORIGINS` at `next build` time, not runtime (confirmed during `next start` testing).
+
 ## WEB-FE-08 (Contract Discovery & Blocker Report) — 2026-12-24
 
 **Feature**

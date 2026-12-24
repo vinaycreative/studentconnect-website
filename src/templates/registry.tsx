@@ -21,18 +21,24 @@ export function isSupportedTemplate(
 export interface WebsiteTemplateShellProps {
   config: PublicWebsiteConfig;
   currentPage?: PublicPageId;
+  previewMode?: boolean;
   children: ReactNode;
 }
 
 export function WebsiteTemplateShell({
   config,
   currentPage,
+  previewMode = false,
   children,
 }: WebsiteTemplateShellProps) {
   switch (config.template) {
     case "modern":
       return (
-        <ModernWebsiteLayout config={config} currentPage={currentPage}>
+        <ModernWebsiteLayout
+          config={config}
+          currentPage={currentPage}
+          previewMode={previewMode}
+        >
           {children}
         </ModernWebsiteLayout>
       );

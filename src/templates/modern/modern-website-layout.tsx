@@ -1,4 +1,5 @@
 import { AttributionCapture } from "@/features/enquiries/components/attribution-capture";
+import { PreviewModeProvider } from "@/features/preview/preview-context";
 import {
   buildMailtoHref,
   buildTelHref,
@@ -21,6 +22,7 @@ import { ModernHeader } from "./modern-header";
 export function ModernWebsiteLayout({
   config,
   currentPage,
+  previewMode = false,
   children,
 }: WebsiteTemplateProps) {
   const { appearance, style } = buildBrandStyle(config.appearance);
@@ -47,23 +49,40 @@ export function ModernWebsiteLayout({
       data-font={appearance.font}
       data-appearance={appearance.option}
       data-template="modern"
+      data-preview-mode={previewMode ? "true" : undefined}
     >
-      <AttributionCapture />
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-      >
-        Skip to main content
-      </a>
+      <PreviewModeProvider enabled={previewMode} basePath="/preview">
+        {previewMode ? (
+          <div
+            role="status"
+            aria-live="polite"
+            className="w-full border-b border-border bg-foreground px-4 py-2 text-center text-xs font-medium text-background"
+          >
+            Draft preview — submissions and external actions are disabled
+          </div>
+        ) : (
+          <AttributionCapture />
+        )}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          Skip to main content
+        </a>
 
-      <ModernHeader config={config} currentPage={currentPage} />
+        <ModernHeader
+          config={config}
+          currentPage={currentPage}
+          previewMode={previewMode}
+        />
 
-      <main id="main-content" className="flex-1">
-        {children}
-      </main>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
 
-      <ModernFooter config={config} />
-      <FloatingContactActions config={config} />
+        <ModernFooter config={config} previewMode={previewMode} />
+        <FloatingContactActions config={config} previewMode={previewMode} />
+      </PreviewModeProvider>
     </div>
   );
 }

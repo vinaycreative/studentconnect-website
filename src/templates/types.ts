@@ -4,6 +4,7 @@ import type { PublicPageId, PublicWebsiteConfig } from "@/features/website";
 export interface WebsiteTemplateProps {
   config: PublicWebsiteConfig;
   currentPage?: PublicPageId;
+  previewMode?: boolean;
   children: ReactNode;
 }
 
