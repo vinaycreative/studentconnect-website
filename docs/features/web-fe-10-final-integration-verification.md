@@ -47,6 +47,8 @@ Static review confirms public data requests use `no-store`, asset requests resol
 - `/design-system`: 404 in production.
 - Backend health: 200. Unknown public hostname resolution: 404 `WEBSITE_NOT_FOUND`.
 
+After the verification commit, the requested live development server on port 3002 was also checked. Its process working directory is this repository; `GET /` with the browser's `Host: localhost` returned 404/noindex because localhost is intentionally rejected as a tenant hostname, while `/design-system` returned 200 in development. The local backend resolver returned 404 for `alpha.studentconnect.com`, confirming there is no published tenant fixture available for the browser tab.
+
 ## Security and defect results
 
 - No confirmed in-scope application security defect found in reviewed hostname, redirect, enquiry, asset, preview, SEO and JSON-LD paths.

@@ -22,7 +22,7 @@ Never edit old entries.
 
 **Built / Verified**
 
-- Ran 80 automated tests, ESLint, Next.js type generation/typecheck, production build, full and production-only npm audits, plus read-only local production and backend smoke checks. All executed quality gates passed; npm audits reported zero vulnerabilities.
+- Ran 80 automated tests, ESLint, Next.js type generation/typecheck, production build, full and production-only npm audits, plus read-only local development, production, and backend smoke checks. All executed quality gates passed; npm audits reported zero vulnerabilities. Live `localhost:3002/` returns intentional noindex 404 because localhost is not a tenant host; `/design-system` works in development.
 - Reviewed tenant resolution, cache behavior, public enquiry and media proxies, SEO/JSON-LD, preview safeguards, and deployment configuration. No confirmed in-scope code defect was found.
 - Recorded conditional readiness and outstanding live tenant, CRM preview-session, Vercel, DNS/TLS, browser accessibility, and performance verification requirements. No customer data, enquiries, DNS, backend, or CRM records were changed.
 
