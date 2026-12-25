@@ -1,39 +1,23 @@
-# Authenticated Website Draft Preview
+# Secure Website Draft Preview (WEB-BE-13)
 
-Source: `studentconnect-backend`, branch `feat/websites`, commit `963747d87a70a6f4c75c1dfa52ca5774cff3cd4b`.
+Source of truth: `studentconnect-backend/docs/api/websites.md`, WEB-BE-13. This contract is separate from public published website endpoints and the older institute-authenticated `GET /v1/institutes/:instituteId/website/preview` endpoint.
 
-This contract is separate from every public website route. It is an institute-authenticated backend preview for future CRM/website renderer integration; it is not a public share URL, published content endpoint, or token-only preview.
+## Launch ticket and exchange
 
-## `GET /v1/institutes/:instituteId/website/preview`
+CRM requests `POST /v1/institutes/:instituteId/website/preview-sessions` with its normal institute bearer and `{ "expected_revision": 12 }`. Backend checks `website.read`, `website.preview`, `website.content.read`, active subscription, website entitlement and current saved revision. Success returns a single-use ticket valid for 120 seconds and the configured website preview origin. Stale revision returns `409 WEBSITE_DRAFT_REVISION_CONFLICT`.
 
-Requires the institute bearer token, institute context, and all of `website.read`, `website.preview`, and `website.content.read`. The institute must also pass active-subscription and `website.enabled` entitlement middleware. There is no request body or query schema.
+The browser navigates to `GET https://<website-origin>/preview/launch?ticket=<ticket>`. Website server exchanges it with `POST /v1/public/website-previews/exchange` and `{ "ticket": "..." }`; no CRM bearer is sent. A successful response contains a 43-character `preview_credential`, `expires_in_seconds: 600`, `preview_origin` and cookie metadata. Invalid, expired or replayed tickets return generic `401 WEBSITE_PREVIEW_TICKET_INVALID`. The website responds with `303 /preview` and sets the credential in a host-only `HttpOnly; SameSite=None; Partitioned; Path=/preview` cookie, `Max-Age` at most 600 seconds, and `Secure` for HTTPS (also enabled on localhost because Partitioned cookies require Secure). It omits `Domain`. The ticket is not retained in the final browser URL.
 
-Response headers are `Cache-Control: private, no-store, max-age=0`, `Pragma: no-cache`, and `X-Robots-Tag: noindex, nofollow, noarchive`.
+## Latest saved draft
 
-Success envelope:
+`GET /v1/public/website-previews/current` requires `Authorization: Bearer <preview_credential>` server-to-server. It returns `{ website, draft_revision, snapshot, asset_url_template, validation: { errors, warnings, suppressed }, expires_at }`. It returns the latest saved draft only; it does not accept unsaved CRM editor state. Backend rechecks the originating CRM session, member, permissions, institute and website eligibility on every request. Responses are private, no-store and noindex.
 
-```json
-{
-  "data": {
-    "website": { "id": "d0b2e1a1-c619-4a58-9617-c09379f721ef", "slug": "northside-academy", "status": "draft" },
-    "draft_revision": 7,
-    "snapshot": {
-      "schema_version": 2,
-      "snapshot_schema_version": 1,
-      "template": "modern",
-      "website_identity": { "slug": "northside-academy" },
-      "effective_navigation": [],
-      "pages": [],
-      "content": { "courses": [], "faculty": [], "branches": [], "achievements": [], "testimonials": [] },
-      "asset_references": []
-    },
-    "validation": { "can_publish": false, "errors": [], "warnings": [], "suppressed": [] },
-    "effective_availability": { "available": false, "reason": "published_snapshot_invalid" },
-    "asset_previews": {}
-  }
-}
-```
+## Private assets
 
-The snapshot is composed from current draft configuration and content, normalized for renderer use; its arrays and exact values depend on the institute's configured draft. Preview asset references may be mapped in `asset_previews` to short-lived `{ "url", "expires_in_seconds" }` values. A concurrent asset revocation is omitted rather than returning its URL. Treat every URL as private and temporary.
+`GET /v1/public/website-previews/assets/:assetId` accepts the same credential and streams only an eligible asset referenced in the currently composed authorized snapshot. Revoked, unreferenced, cross-tenant and non-website private assets return `404 WEBSITE_PREVIEW_ASSET_NOT_FOUND`. Website pages reference assets through their own `/preview/assets/:assetId` handler; this handler forwards the backend credential server-side and returns allowlisted image bytes with private no-store and `nosniff`. Backend signed storage URLs are not exposed.
 
-Relevant errors include `401` for missing/invalid auth, `403` for missing permissions, inactive subscription, or missing entitlement, `404 WEBSITE_NOT_CONFIGURED` when no website exists, and standard internal errors. Never expose preview responses to visitors, include them in public SEO/sitemaps, or cache them. This endpoint does not establish a cross-app preview ticket/session; WEB-FE-08 still needs an approved cross-app auth contract before public renderer reuse.
+## Session lifecycle and limits
+
+Preview credentials are fixed at 10 minutes, do not slide or refresh, and are accepted only by the preview snapshot and asset endpoints. CRM can revoke a session with `DELETE /v1/institutes/:instituteId/website/preview-sessions/:sessionId`; membership, permission, institute and entitlement changes are also rechecked. Website cannot call that management route because it does not hold CRM institute credentials. After expiry or revocation, the viewer must return to CRM and request a new ticket.
+
+`SameSite=None; Partitioned; Secure` supports modern cross-site iframe use, but browser third-party-cookie settings may still block it. Use a top-level first-party preview fallback where partitioned cookies are unsupported. `/preview/**` frame embedding remains denied unless `CRM_PREVIEW_ALLOWED_ORIGINS` was set at website build time to explicit approved origins. Configure the website preview origin and CRM origins per environment; production requires HTTPS. Public website APIs, SEO and asset delivery remain separate and unchanged.

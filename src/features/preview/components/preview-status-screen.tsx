@@ -1,10 +1,10 @@
 import { LockKeyhole, ShieldAlert, AlertTriangle } from "lucide-react";
+import Link from "next/link";
 import { Container } from "@/components/common/container";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export type PreviewStatusVariant =
-  | "unconfigured"
   | "unauthorized"
   | "forbidden"
   | "not_found"
@@ -23,13 +23,6 @@ const VARIANT_COPY: Record<
     icon: "lock" | "shield" | "alert";
   }
 > = {
-  unconfigured: {
-    badge: "Preview unavailable",
-    title: "Secure preview session is not configured",
-    description:
-      "Draft website previews require a verified backend preview-session exchange. No draft content is exposed publicly.",
-    icon: "lock",
-  },
   unauthorized: {
     badge: "Authorization required",
     title: "Preview access denied",
@@ -61,7 +54,7 @@ const VARIANT_COPY: Record<
 };
 
 /**
- * Neutral, tenant-safe status screen for denied, unconfigured, or failed
+ * Neutral, tenant-safe status screen for denied or failed
  * draft preview requests. Never exposes tokens, internal IDs, backend errors,
  * or falls back to published institute branding.
  */
@@ -94,6 +87,9 @@ export function PreviewStatusScreen({ variant }: PreviewStatusScreenProps) {
             <p className="text-sm leading-relaxed text-muted-foreground">
               {copy.description}
             </p>
+            <Link className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline" href="/preview/session/clear">
+              Clear preview session
+            </Link>
           </CardContent>
         </Card>
       </Container>

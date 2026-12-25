@@ -357,3 +357,24 @@ Never edit old entries.
 **Known bugs**
 
 - [None / known issues.]
+
+## WEB-FE-08 — Complete Deferred Secure Preview Integration
+
+**Feature**
+
+- `docs/features/web-fe-08-draft-preview.md`
+
+**Built**
+
+- Integrated the website server with the WEB-BE-13 one-time ticket exchange, host-only partitioned HttpOnly preview cookie, latest saved-draft endpoint, and protected same-origin draft asset handler.
+- Updated the preview snapshot schema and adapter to the actual backend response; preserved the production renderer, preview interaction guards and no-store/noindex protections.
+- Synchronized `docs/api/website-draft-preview.md` with the actual backend contract.
+- Automated suite: 79/79 passed. Full authorized browser integration needs CRM login and isolated institute fixtures.
+
+**Decisions**
+
+- Reuse backend-issued 10-minute credential as a server-managed cookie; never expose it to browser JavaScript or URLs.
+
+**Known bugs**
+
+- Full successful CRM launch and multi-institute/browser compatibility are not verified without authorized fixtures and WEB-CRM-11 integration.

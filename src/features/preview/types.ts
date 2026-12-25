@@ -1,8 +1,3 @@
-export interface PreviewAssetEntry {
-  url: string;
-  expires_in_seconds: number;
-}
-
 export interface PreviewValidationIssue {
   code: string;
   path: string;
@@ -15,13 +10,7 @@ export interface DraftPreviewWebsiteMeta {
   status: string;
 }
 
-export interface DraftPreviewAvailability {
-  available: boolean;
-  reason: string | null;
-}
-
 export interface DraftPreviewValidation {
-  can_publish: boolean;
   errors: PreviewValidationIssue[];
   warnings: PreviewValidationIssue[];
   suppressed: PreviewValidationIssue[];
@@ -197,8 +186,8 @@ export interface DraftPreviewPayload {
   draft_revision: number;
   snapshot: DraftPreviewSnapshot;
   validation: DraftPreviewValidation;
-  effective_availability: DraftPreviewAvailability;
-  asset_previews: Record<string, PreviewAssetEntry>;
+  asset_url_template: "/v1/public/website-previews/assets/{assetId}";
+  expires_at: string;
 }
 
 export type DraftPreviewLookupResult =
@@ -209,6 +198,5 @@ export type DraftPreviewLookupResult =
   | { status: "service_error"; errorCode: string };
 
 export type PreviewAuthResult =
-  | { status: "unconfigured" }
   | { status: "unauthorized" }
-  | { status: "authorized"; instituteId: string; accessToken: string };
+  | { status: "authorized"; previewCredential: string };

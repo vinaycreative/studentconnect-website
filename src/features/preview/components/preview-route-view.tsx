@@ -4,7 +4,7 @@ import {
   adaptDraftSnapshotToConfig,
   adaptDraftSnapshotToPage,
 } from "@/features/preview/adapter";
-import { fetchAuthenticatedDraftPreview } from "@/features/preview/api";
+import { fetchAuthorizedDraftPreview } from "@/features/preview/api";
 import { authorizePreviewRequest } from "@/features/preview/auth";
 import type { PublicPageId } from "@/features/website";
 import { ContactDetailsBand } from "@/templates/modern/views/contact-details-band";
@@ -38,8 +38,8 @@ export interface PreviewRouteViewProps {
 
 /**
  * Shared server-rendered entry point for `/preview` and `/preview/[...slug]`.
- * Strictly fails closed when authorization is unconfigured, missing, expired,
- * or forbidden, and never falls back to published website content.
+ * Strictly fails closed when authorization is missing, expired, or forbidden,
+ * and never falls back to published website content.
  */
 export async function PreviewRouteView({ segments }: PreviewRouteViewProps) {
   const auth = await authorizePreviewRequest();
@@ -47,10 +47,7 @@ export async function PreviewRouteView({ segments }: PreviewRouteViewProps) {
     return <PreviewStatusScreen variant={auth.status} />;
   }
 
-  const previewResult = await fetchAuthenticatedDraftPreview({
-    instituteId: auth.instituteId,
-    accessToken: auth.accessToken,
-  });
+  const previewResult = await fetchAuthorizedDraftPreview(auth.previewCredential);
 
   if (previewResult.status !== "available") {
     return <PreviewStatusScreen variant={previewResult.status} />;
