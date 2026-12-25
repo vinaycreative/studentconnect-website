@@ -10,10 +10,10 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-08 — Complete Deferred Secure Preview Integration
+- **Current Task:** M05-FINAL — Integration Recovery & Release Readiness
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-08-preview-contract-integration`
-- **Current Phase:** Website integration implemented and local quality gates passed; authorized browser fixtures remain unavailable
+- **Active Branch:** `feature/m05-final-integration-recovery` (based on `features/website`)
+- **Current Phase:** Local preview framing is configured for the CRM origin and confirmed in response headers. Backend and CRM contract update for explicit session revocation is in progress; authorized browser journey is not yet complete.
 - **Human Approval Required:** YES (Vercel project creation, `*.studentconnect.com` DNS/nameserver changes, and production deployment promotion)
 - **Blocked:** PARTIAL — full WEB-FE-08 live flow needs an authorized CRM session and two isolated institutes; cross-site browser compatibility and WEB-CRM-11 launch integration remain unverified
 
@@ -43,12 +43,12 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 
 ## Current Focus
 
-`WEB-FE-08 — Complete Deferred Secure Preview Integration` is active on `feature/web-fe-08-preview-contract-integration`. Website-side contract wiring is in place; complete authorized integration verification needs CRM-issued tickets and isolated institute fixtures.
+M05-FINAL integration recovery is verified for one authenticated local institute on `feature/m05-final-integration-recovery`. The website runtime exchanges CRM-issued preview tickets and renders the saved draft in CRM’s iframe. Preview responses remain private/no-store and noindex; the preview-only CSP allows the exact local CRM origin. The preview credential stays in a host-only server-managed cookie; CRM-only `session_id` is not sent to this application. Two-institute, protected-asset and browser-cookie matrix checks remain pending due unavailable second eligible local fixture.
 
 ## Next
 
-1. Provision the shared Vercel project and authorized isolated test institutes, then complete the live tenant, domain, enquiry, responsive, and performance checks listed in the WEB-FE-10 report.
-2. Complete WEB-CRM-11 integration in the CRM repository, then verify successful launch and refresh using isolated institute fixtures.
+1. Complete authenticated cross-tenant CRM preview verification between the supplied account and the existing separate local institute fixture, including cookie behavior, draft assets and rejection.
+2. Complete live Vercel, DNS, TLS and custom-domain checks only after approved infrastructure is available.
 
 ## Do NOT Touch / Already Locked
 
@@ -67,3 +67,7 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
   5. **WEB-FE-08 verification:** WEB-BE-13 contracts now exist and are integrated in the website. Successful two-institute launch, protected asset denial, browser cookie behavior and revocation need authorized CRM fixtures; WEB-CRM-11 remains pending.
   6. **Before `WEB-FE-09` — Production infra (`WEB-BE-12` prereq):** Shared Vercel project, `*.studentconnect.com` wildcard DNS/TLS, and backend Vercel credentials are unverified. Minor backend note: `GET /v1/public/websites/resolve` omits `Cache-Control: no-store`.
   7. **Doc drift noted (informational):** `studentconnect-crm/docs/STATE.md` contains a stale note calling mobile/phone optional; actual backend `websitePublicEnquirySchema` strictly requires `phone` (7–15 digits).
+
+## M05-ENV-01 update
+
+Local development now supports one-label `{slug}.localhost` hosts with the configured port and noindex metadata. Website typecheck, lint, tests, and production build pass. See the backend feature note for the shared URL contract.

@@ -99,6 +99,7 @@ const sampleConfig: PublicWebsiteConfig = {
     google_verification: "abcDEF_123-xyz",
   },
   effective_primary_hostname: "northside.example",
+  effective_primary_url: "https://northside.example",
 };
 
 describe("SEO URL, verification, and metadata builders", () => {
@@ -109,6 +110,45 @@ describe("SEO URL, verification, and metadata builders", () => {
     );
     assert.equal(buildCanonicalUrl("northside.example", "//evil.example"), "https://northside.example/");
     assert.equal(buildCanonicalUrl("invalid host", "/"), null);
+  });
+
+  it("keeps local development websites out of search results", () => {
+    const runtimeEnv = process.env as unknown as Record<string, string | undefined>;
+    const previousNodeEnv = runtimeEnv.NODE_ENV;
+    const previousBaseDomain = process.env.WEBSITE_BASE_DOMAIN;
+    const previousPort = process.env.PORT;
+    runtimeEnv.NODE_ENV = "development";
+    process.env.WEBSITE_BASE_DOMAIN = "localhost";
+    process.env.PORT = "3002";
+    try {
+      const localConfig = { ...sampleConfig, effective_primary_hostname: "bright.localhost", effective_primary_url: "http://bright.localhost:3002", seo: { ...sampleConfig.seo, indexing_enabled: true } };
+      const metadata = buildWebsitePageMetadata({ config: localConfig, pathname: "/", fallbackTitle: "Bright Academy" });
+      assert.equal((metadata.robots as { index: boolean }).index, false);
+      assert.equal(buildRobotsTxt({ available: true, indexingEnabled: true, primaryHostname: "bright.localhost" }), "User-agent: *\nDisallow: /\n");
+      assert.equal(buildCanonicalUrl("bright.localhost", "/"), "http://bright.localhost:3002/");
+    } finally {
+      if (previousNodeEnv === undefined) delete runtimeEnv.NODE_ENV; else runtimeEnv.NODE_ENV = previousNodeEnv;
+      if (previousBaseDomain === undefined) delete process.env.WEBSITE_BASE_DOMAIN; else process.env.WEBSITE_BASE_DOMAIN = previousBaseDomain;
+      if (previousPort === undefined) delete process.env.PORT; else process.env.PORT = previousPort;
+    }
+  });
+
+  it("builds local HTTP canonical URLs with the configured website port", () => {
+    const runtimeEnv = process.env as unknown as Record<string, string | undefined>;
+    const previousNodeEnv = runtimeEnv.NODE_ENV;
+    const previousBaseDomain = process.env.WEBSITE_BASE_DOMAIN;
+    const previousPort = process.env.PORT;
+    runtimeEnv.NODE_ENV = "development";
+    process.env.WEBSITE_BASE_DOMAIN = "localhost";
+    process.env.PORT = "3002";
+    try {
+      assert.equal(buildCanonicalUrl("bright.localhost", "/about"), "http://bright.localhost:3002/about");
+      assert.equal(buildCanonicalUrl("unknown.example", "/about"), "https://unknown.example/about");
+    } finally {
+      if (previousNodeEnv === undefined) delete runtimeEnv.NODE_ENV; else runtimeEnv.NODE_ENV = previousNodeEnv;
+      if (previousBaseDomain === undefined) delete process.env.WEBSITE_BASE_DOMAIN; else process.env.WEBSITE_BASE_DOMAIN = previousBaseDomain;
+      if (previousPort === undefined) delete process.env.PORT; else process.env.PORT = previousPort;
+    }
   });
 
   it("resolves absolute tenant-scoped asset URLs and rejects cross-tenant paths", () => {

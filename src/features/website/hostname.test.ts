@@ -63,6 +63,26 @@ describe("normalizeHostnameValue", () => {
     assert.equal(isValidNormalizedHostname("northside.example."), false);
     assert.equal(isValidNormalizedHostname("northside.example:3000"), false);
   });
+
+  it("accepts one-label localhost tenant hosts only in configured development", () => {
+    const runtimeEnv = process.env as unknown as Record<string, string | undefined>;
+    const previousNodeEnv = runtimeEnv.NODE_ENV;
+    const previousBaseDomain = process.env.WEBSITE_BASE_DOMAIN;
+    runtimeEnv.NODE_ENV = "development";
+    process.env.WEBSITE_BASE_DOMAIN = "localhost";
+    try {
+      assert.equal(normalizeHostnameValue("bright.localhost"), "bright.localhost");
+      assert.equal(normalizeHostnameValue("bad_slug.localhost"), null);
+      assert.equal(normalizeHostnameValue("nested.bright.localhost"), null);
+      assert.equal(normalizeHostnameValue("localhost"), null);
+      assert.deepEqual(normalizeRequestHostname("bright.localhost:3002"), { hostname: "bright.localhost", port: "3002" });
+    } finally {
+      if (previousNodeEnv === undefined) delete runtimeEnv.NODE_ENV;
+      else runtimeEnv.NODE_ENV = previousNodeEnv;
+      if (previousBaseDomain === undefined) delete process.env.WEBSITE_BASE_DOMAIN;
+      else process.env.WEBSITE_BASE_DOMAIN = previousBaseDomain;
+    }
+  });
 });
 
 describe("normalizeRequestHostname", () => {

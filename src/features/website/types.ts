@@ -102,6 +102,7 @@ export interface PublicWebsiteConfig {
     google_verification: string | null;
   };
   effective_primary_hostname: string;
+  effective_primary_url: string;
 }
 
 export interface ResolvedWebsiteContext {

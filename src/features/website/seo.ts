@@ -34,7 +34,11 @@ export function buildCanonicalOrigin(primaryHostname: string): string | null {
   if (!isValidNormalizedHostname(primaryHostname)) {
     return null;
   }
-  return `https://${primaryHostname}`;
+  const baseDomain = process.env.WEBSITE_BASE_DOMAIN?.trim().toLowerCase().replace(/\.$/, "") || "studentconnect.com";
+  const isLocalDefault = process.env.NODE_ENV === "development" && baseDomain === "localhost" && primaryHostname.endsWith(".localhost");
+  const port = isLocalDefault ? process.env.PORT : undefined;
+  if (isLocalDefault && (!port || !/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535)) return null;
+  return `${isLocalDefault ? "http" : "https"}://${primaryHostname}${port ? `:${port}` : ""}`;
 }
 
 /**
@@ -148,7 +152,8 @@ export function buildWebsitePageMetadata({
     );
 
   const indexingEnabled =
-    pageSeo?.indexing_enabled ?? config.seo.indexing_enabled;
+    !config.effective_primary_hostname.endsWith(".localhost") &&
+    (pageSeo?.indexing_enabled ?? config.seo.indexing_enabled);
   const robotsDirective = parseRobotsDirective(
     indexingEnabled,
     pageSeo?.robots ?? config.seo.robots
@@ -249,6 +254,9 @@ export function buildRobotsTxt(input: {
   indexingEnabled?: boolean;
   primaryHostname?: string;
 }): string {
+  if (input.primaryHostname?.endsWith(".localhost")) {
+    return ["User-agent: *", "Disallow: /", ""].join("\n");
+  }
   if (!input.available) {
     return ["User-agent: *", "Disallow: /", ""].join("\n");
   }

@@ -344,6 +344,7 @@ function buildSampleConfig(overrides: Record<string, unknown> = {}) {
       google_verification: null,
     },
     effective_primary_hostname: "northside-academy.studentconnect.com",
+    effective_primary_url: "https://northside-academy.studentconnect.com",
     ...overrides,
   };
 }

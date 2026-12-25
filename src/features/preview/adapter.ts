@@ -280,6 +280,7 @@ export function adaptDraftSnapshotToConfig(
       google_verification: null,
     },
     effective_primary_hostname: "preview.invalid",
+    effective_primary_url: "https://preview.invalid",
   };
 }
 

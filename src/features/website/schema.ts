@@ -122,4 +122,5 @@ export const publicWebsiteConfigSchema = z.object({
     google_verification: z.string().nullable(),
   }),
   effective_primary_hostname: normalizedHostnameSchema,
+  effective_primary_url: z.string().url(),
 });

@@ -378,3 +378,15 @@ Never edit old entries.
 **Known bugs**
 
 - Full successful CRM launch and multi-institute/browser compatibility are not verified without authorized fixtures and WEB-CRM-11 integration.
+
+## M05-FINAL — Local preview framing recovery
+
+- Restarted the local website development server on port 3002 with only the approved CRM origin, `http://localhost:3001`, in `CRM_PREVIEW_ALLOWED_ORIGINS`.
+- Verified `/preview` and invalid-ticket launch responses retain private/no-store and noindex headers, and the preview-only CSP allows the CRM origin. Public website headers were not weakened.
+- Updated the WEB-BE-13 handoff to identify the CRM-only `session_id` used for explicit revocation; the website never receives or uses that identifier.
+
+## M05-FINAL — Local preview framing recovery
+
+- Verified the running website app serves authenticated draft preview through the CRM iframe after configuring the exact local CRM origin in the preview-only CSP. Private/no-store and noindex headers remain in effect, and invalid-ticket launch clears its cookie and redirects to the clean preview route.
+- Confirmed CRM-only `session_id` remains outside the website contract; the website continues to own the short-lived preview credential cookie.
+- Single-institute renderer and mobile/desktop viewport checks passed. Two-institute authorization, protected asset and broader cookie compatibility verification remain pending because a second eligible local fixture is unavailable. No production deployment or domain infrastructure was changed.

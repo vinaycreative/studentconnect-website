@@ -5,8 +5,14 @@ const MAX_RAW_HOST_LENGTH = 300;
 const MAX_HOSTNAME_LENGTH = 253;
 const MAX_LABEL_LENGTH = 63;
 const LABEL_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+const WEBSITE_SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])$/;
+const RESERVED_WEBSITE_SLUGS = new Set(["www", "api", "crm", "student", "admin", "app", "auth", "mail", "support", "web", "status", "staging", "dev", "assets", "cdn", "preview"]);
 const FORBIDDEN_HOST_CHARS = /[\s/@?#:*\\,]/;
 const PORT_PATTERN = /^[1-9]\d{0,4}$/;
+
+function allowsLocalhostWebsiteHosts(): boolean {
+  return process.env.NODE_ENV === "development" && process.env.WEBSITE_BASE_DOMAIN?.trim().toLowerCase().replace(/\.$/, "") === "localhost";
+}
 
 export interface NormalizedRequestHost {
   hostname: string;
@@ -55,8 +61,17 @@ export function normalizeHostnameValue(raw: unknown): string | null {
     return null;
   }
 
-  // Backend uses tldts (isSpecialUse) which rejects localhost and *.localhost.
-  if (ascii === "localhost" || ascii.endsWith(".localhost")) {
+  // Local tenant hosts are accepted only for one valid institute label under
+  // the explicitly configured development base domain. Bare localhost never
+  // resolves to a tenant.
+  if (ascii.endsWith(".localhost")) {
+    const labels = ascii.split(".");
+    if (!allowsLocalhostWebsiteHosts() || labels.length !== 2 || !WEBSITE_SLUG_PATTERN.test(labels[0]!) || RESERVED_WEBSITE_SLUGS.has(labels[0]!)) {
+      return null;
+    }
+    return ascii;
+  }
+  if (ascii === "localhost") {
     return null;
   }
 

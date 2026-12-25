@@ -8,11 +8,11 @@ Branch: `feature/web-fe-08-preview-contract-integration` (based on `features/web
 
 Verified against WEB-BE-13 source and `studentconnect-backend/docs/api/websites.md`:
 
-- CRM creates a one-use ticket with `POST /v1/institutes/:instituteId/website/preview-sessions` and `{ expected_revision }` (120-second ticket).
+- CRM creates a one-use ticket with `POST /v1/institutes/:instituteId/website/preview-sessions` and `{ expected_revision }` (120-second ticket). The response also returns a CRM-only `session_id` locator for authenticated revocation; the website exchange does not receive or use it.
 - Website server exchanges it with `POST /v1/public/website-previews/exchange` and receives a 600-second preview credential plus cookie metadata.
 - `GET /v1/public/website-previews/current` returns the current saved draft, `draft_revision`, `asset_url_template`, validation messages and expiry. It excludes unsaved editor state and signed storage URLs.
 - `GET /v1/public/website-previews/assets/:assetId` rechecks session, tenant, current snapshot reference, asset eligibility and private storage metadata on every request.
-- CRM can revoke a preview session through the backend management endpoint. Website does not hold CRM institute credentials and cannot invoke that endpoint.
+- CRM can revoke a preview session through the backend management endpoint using the returned `session_id`. The identifier itself grants no authority. Website does not hold CRM institute credentials and cannot invoke that endpoint.
 
 The backend's existing institute-authenticated preview endpoint and public published website API remain unchanged.
 
@@ -41,5 +41,6 @@ Set `BACKEND_API_BASE_URL` to the matching backend and `CRM_PREVIEW_ALLOWED_ORIG
 - Confirmed updated local backend source on port 4001 includes WEB-BE-13; health succeeds and an invalid exchange returns generic `401 WEBSITE_PREVIEW_TICKET_INVALID`.
 - No authorized CRM user session or isolated two-institute fixtures were available to mint tickets. Therefore successful launch, real draft rendering, asset authorization/revocation, cross-tenant denial, session revocation/expiry, browser embedding, responsive visual parity and complete WEB-FE-10 regression scenarios are not verified here. The running backend on port 4000 is older and does not serve the WEB-BE-13 exchange endpoint.
 - Local production HTTP check on port 3003 (built with `CRM_PREVIEW_ALLOWED_ORIGINS=http://localhost:3001`): `/preview` returned 200 with neutral unauthorized state and private/no-store, noindex, no-referrer and `frame-ancestors 'self' http://localhost:3001`; malformed and backend-rejected launch tickets returned 303 to clean `/preview` and expired the preview cookie; malformed asset ID returned 404. Direct invalid exchange against updated backend port 4001 returned generic 401 `WEBSITE_PREVIEW_TICKET_INVALID`.
+- M05-FINAL local runtime check: restarted the development server on port 3002 with `CRM_PREVIEW_ALLOWED_ORIGINS=http://localhost:3001` and confirmed `/preview` and invalid-ticket launch responses retain private/no-store/noindex policy while setting only the approved CRM origin as the preview frame ancestor. The website does not receive or use the CRM-only `session_id` returned by ticket issuance.
 
 No backend or CRM files were changed. No database or dependency changes were made.

@@ -25,6 +25,11 @@ describe("parseServerEnv", () => {
     assert.equal(env.WEBSITE_BASE_DOMAIN, "local.studentconnect.test");
   });
 
+  it("accepts localhost only for development website hosting", () => {
+    assert.equal(parseServerEnv({ NODE_ENV: "development", BACKEND_API_BASE_URL: "http://localhost:4000", WEBSITE_BASE_DOMAIN: "localhost" }).WEBSITE_BASE_DOMAIN, "localhost");
+    assert.throws(() => parseServerEnv({ NODE_ENV: "production", BACKEND_API_BASE_URL: "https://api.example.org", WEBSITE_BASE_DOMAIN: "localhost" }), /localhost is supported only in development/);
+  });
+
   it("rejects missing BACKEND_API_BASE_URL", () => {
     assert.throws(() => parseServerEnv({}), /BACKEND_API_BASE_URL/);
   });
