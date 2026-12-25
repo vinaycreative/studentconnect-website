@@ -1,7 +1,7 @@
 import { resolvePublicAssetProxySrc } from "../website/links.ts";
 
 const PREVIEW_ASSET_PROXY_PATTERN =
-  /^\/api\/preview-assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  /^\/preview\/assets\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function hasControlChars(value: string): boolean {
   for (let i = 0; i < value.length; i += 1) {
@@ -39,7 +39,7 @@ export function prefixPreviewHref(href: string, basePath: string): string {
 
 /**
  * Validates a temporary private draft preview asset URL (credential-free HTTPS
- * or future same-origin `/api/preview-assets/[uuid]`). Rejects `http:`, `javascript:`,
+ * or same-origin `/preview/assets/[uuid]`). Rejects `http:`, `javascript:`,
  * `data:`, and malformed URLs.
  */
 export function validatePreviewAssetUrl(
@@ -52,19 +52,7 @@ export function validatePreviewAssetUrl(
   if (!trimmed || hasControlChars(trimmed)) {
     return null;
   }
-  if (PREVIEW_ASSET_PROXY_PATTERN.test(trimmed)) {
-    return trimmed;
-  }
-  let parsed: URL;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
-    return null;
-  }
-  return parsed.toString();
+  return PREVIEW_ASSET_PROXY_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 /**

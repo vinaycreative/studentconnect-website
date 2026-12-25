@@ -42,8 +42,13 @@ function previewAssetUrl(
   if (!assetId) {
     return null;
   }
-  const entry = payload.asset_previews[assetId];
-  return validatePreviewAssetUrl(entry?.url);
+  const isReferenced = payload.snapshot.asset_references.some(
+    (item) => item.id === assetId
+  );
+  if (!isReferenced || payload.asset_url_template !== "/v1/public/website-previews/assets/{assetId}") {
+    return null;
+  }
+  return validatePreviewAssetUrl(`/preview/assets/${assetId}`);
 }
 
 function previewAssetAlt(

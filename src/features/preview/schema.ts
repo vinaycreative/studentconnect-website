@@ -14,11 +14,6 @@ const validationIssueSchema = z.object({
   message: z.string(),
 });
 
-const assetPreviewEntrySchema = z.object({
-  url: z.string().min(1),
-  expires_in_seconds: z.number().int().positive(),
-});
-
 const pageIdEnum = z.enum([
   "home",
   "about",
@@ -39,8 +34,7 @@ const allPageTypeEnum = z.enum([
 ]);
 
 /**
- * Matches studentconnect-backend `GET /v1/institutes/:instituteId/website/preview`
- * (`website-publication.routes.ts:56-66` and `website-publication.schema.ts`).
+ * Matches the server-managed WEB-BE-13 public draft preview contract.
  */
 export const draftPreviewResponseSchema: z.ZodType<DraftPreviewPayload> =
   z.object({
@@ -226,14 +220,12 @@ export const draftPreviewResponseSchema: z.ZodType<DraftPreviewPayload> =
       ),
     }),
     validation: z.object({
-      can_publish: z.boolean(),
       errors: z.array(validationIssueSchema),
       warnings: z.array(validationIssueSchema),
       suppressed: z.array(validationIssueSchema),
     }),
-    effective_availability: z.object({
-      available: z.boolean(),
-      reason: z.string().nullable(),
-    }),
-    asset_previews: z.record(z.string(), assetPreviewEntrySchema),
+    asset_url_template: z.literal(
+      "/v1/public/website-previews/assets/{assetId}"
+    ),
+    expires_at: z.string().datetime({ offset: true }),
   });

@@ -6,8 +6,7 @@ import {
   adaptDraftSnapshotToConfig,
   adaptDraftSnapshotToPage,
 } from "./adapter.ts";
-import { fetchAuthenticatedDraftPreview } from "./api.ts";
-import { authorizePreviewRequest } from "./auth.ts";
+import { fetchAuthorizedDraftPreview } from "./api.ts";
 import {
   prefixPreviewHref,
   resolveDisplayAssetSrc,
@@ -22,7 +21,6 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-const INSTITUTE_ID = "11111111-1111-4111-8111-111111111111";
 const WEBSITE_ID = "22222222-2222-4222-8222-222222222222";
 const LOGO_ID = "33333333-3333-4333-8333-333333333333";
 const HERO_IMG_ID = "44444444-4444-4444-8444-444444444444";
@@ -42,30 +40,13 @@ function buildFixture(): DraftPreviewPayload {
       status: "draft",
     },
     draft_revision: 12,
-    effective_availability: {
-      available: true,
-      reason: null,
-    },
     validation: {
-      can_publish: true,
       errors: [],
       warnings: [],
       suppressed: [],
     },
-    asset_previews: {
-      [LOGO_ID]: {
-        url: "https://storage.example/signed/logo.png?sig=abc",
-        expires_in_seconds: 60,
-      },
-      [HERO_IMG_ID]: {
-        url: `/api/preview-assets/${HERO_IMG_ID}`,
-        expires_in_seconds: 60,
-      },
-      [REVOKED_IMG_ID]: {
-        url: "javascript:alert(1)",
-        expires_in_seconds: 60,
-      },
-    },
+    asset_url_template: "/v1/public/website-previews/assets/{assetId}",
+    expires_at: "2027-01-01T00:00:00.000Z",
     snapshot: {
       schema_version: 1,
       snapshot_schema_version: 1,
@@ -338,7 +319,6 @@ function buildFixture(): DraftPreviewPayload {
       asset_references: [
         { id: LOGO_ID, usage: "logo", asset_type: "image", alt_text: "Northside Logo" },
         { id: HERO_IMG_ID, usage: "hero", asset_type: "image", alt_text: "Hero Banner" },
-        { id: REVOKED_IMG_ID, usage: "about", asset_type: "image", alt_text: "Bad" },
       ],
     },
   };
@@ -361,14 +341,9 @@ describe("preview helpers", () => {
   });
 
   it("validates preview asset URLs strictly and isolates public vs preview resolution", () => {
-    assert.equal(
-      validatePreviewAssetUrl("https://storage.example/signed/a.png?sig=1"),
-      "https://storage.example/signed/a.png?sig=1"
-    );
-    assert.equal(
-      validatePreviewAssetUrl(`/api/preview-assets/${HERO_IMG_ID}`),
-      `/api/preview-assets/${HERO_IMG_ID}`
-    );
+    assert.equal(validatePreviewAssetUrl("https://storage.example/signed/a.png?sig=1"), null);
+    assert.equal(validatePreviewAssetUrl(`/preview/assets/${HERO_IMG_ID}`), `/preview/assets/${HERO_IMG_ID}`);
+    assert.equal(validatePreviewAssetUrl(`/api/preview-assets/${HERO_IMG_ID}`), null);
     assert.equal(validatePreviewAssetUrl("http://storage.example/insecure.png"), null);
     assert.equal(validatePreviewAssetUrl("javascript:alert(1)"), null);
     assert.equal(validatePreviewAssetUrl("data:image/png;base64,abc"), null);
@@ -392,15 +367,16 @@ describe("preview helpers", () => {
       ),
       { src: `/api/website-assets/${LOGO_ID}` }
     );
-    // Preview mode accepts validated HTTPS signed URLs.
+    // Preview mode accepts only its same-origin private asset route.
     assert.deepEqual(
       resolveDisplayAssetSrc(
-        "https://storage.example/signed/logo.png?sig=abc",
+        `/preview/assets/${LOGO_ID}`,
         "northside-draft",
         true
       ),
-      { src: "https://storage.example/signed/logo.png?sig=abc" }
+      { src: `/preview/assets/${LOGO_ID}` }
     );
+    assert.equal(resolveDisplayAssetSrc("https://storage.example/private.png", "northside-draft", true), null);
   });
 });
 
@@ -485,22 +461,14 @@ describe("draft preview schema & snapshot adapters", () => {
   });
 });
 
-describe("authenticated preview API client & fail-closed auth", () => {
-  it("fails closed when preview session exchange is not configured", async () => {
-    assert.deepEqual(await authorizePreviewRequest(), { status: "unconfigured" });
-  });
-
-  it("rejects malformed instituteId without calling backend", async () => {
+describe("server-managed preview API client", () => {
+  it("rejects malformed preview credential without calling backend", async () => {
     let called = false;
     globalThis.fetch = async () => {
       called = true;
       return new Response("{}", { status: 200 });
     };
-    const result = await fetchAuthenticatedDraftPreview({
-      instituteId: "not-a-uuid",
-      accessToken: "secret-token",
-      baseUrl: "http://localhost:4000",
-    });
+    const result = await fetchAuthorizedDraftPreview("bad", "http://localhost:4000");
     assert.equal(called, false);
     assert.deepEqual(result, { status: "unauthorized" });
   });
@@ -509,30 +477,26 @@ describe("authenticated preview API client & fail-closed auth", () => {
     let seenUrl = "";
     let seenCache: RequestCache | undefined;
     let seenAuth = "";
-    let seenInstitute = "";
+    const credential = "A".repeat(43);
 
     globalThis.fetch = async (input, init) => {
       seenUrl = String(input);
       seenCache = init?.cache;
       const headers = new Headers(init?.headers);
       seenAuth = headers.get("authorization") ?? "";
-      seenInstitute = headers.get("x-institute-id") ?? "";
+      assert.equal(headers.get("x-institute-id"), null);
       return new Response(JSON.stringify({ data: buildFixture() }), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
     };
 
-    const ok = await fetchAuthenticatedDraftPreview({
-      instituteId: INSTITUTE_ID,
-      accessToken: "test-bearer-token",
-      baseUrl: "http://localhost:4000",
-    });
+    const ok = await fetchAuthorizedDraftPreview(credential, "http://localhost:4000");
     assert.equal(ok.status, "available");
     assert.equal(seenCache, "no-store");
-    assert.equal(seenAuth, "Bearer test-bearer-token");
-    assert.equal(seenInstitute, INSTITUTE_ID);
-    assert.doesNotMatch(seenUrl, /test-bearer-token/);
+    assert.equal(seenAuth, `Bearer ${credential}`);
+    assert.equal(seenUrl, "http://localhost:4000/v1/public/website-previews/current");
+    assert.doesNotMatch(seenUrl, /A{20}/);
 
     for (const [httpStatus, expected] of [
       [401, "unauthorized"],
@@ -545,11 +509,7 @@ describe("authenticated preview API client & fail-closed auth", () => {
           JSON.stringify({ error: { code: "ERR", message: "Denied" } }),
           { status: httpStatus, headers: { "content-type": "application/json" } }
         );
-      const res = await fetchAuthenticatedDraftPreview({
-        instituteId: INSTITUTE_ID,
-        accessToken: "test-bearer-token",
-        baseUrl: "http://localhost:4000",
-      });
+      const res = await fetchAuthorizedDraftPreview(credential, "http://localhost:4000");
       assert.equal(res.status, expected);
     }
   });

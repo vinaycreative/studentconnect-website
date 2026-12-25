@@ -10,12 +10,12 @@
 - **Architecture:** READY (`docs/ARCHITECTURE.md` & `docs/DECISIONS.md` `[001]`–`[007]`)
 - **Design System:** READY (`BOOT-03` complete; automated, build, prod 404 guard, dev showcase, and font preload verified; interactive Chrome check blocked by missing `DevToolsActivePort`)
 - **Bootstrap Status:** **PROJECT READY** *(interactive visual spot-check of `http://localhost:3002/design-system` recommended in browser)*
-- **Current Task:** WEB-FE-10 — Final Website Integration & Security Verification (local gates passed; conditional readiness)
+- **Current Task:** WEB-FE-08 — Complete Deferred Secure Preview Integration
 - **Base Branch:** `features/website` (`main`, `dev`, and `setup` branches also exist)
-- **Active Branch:** `feature/web-fe-10-final-integration-verification`
-- **Current Phase:** Final verification complete — application conditionally ready; live tenant, preview-session, and deployment checks remain blocked by external dependencies
-- **Human Approval Required:** YES (Vercel project creation, `*.studentconnect.com` DNS/nameserver changes, production deployment promotion, and `WEB-FE-08` backend preview-session contract)
-- **Blocked:** PARTIAL — live deployment/TLS/wildcard DNS/custom-domain and multi-institute lifecycle checks require Vercel/DNS access and isolated published test institutes; `WEB-FE-08` / WEB-CRM-11 preview requires backend preview-session exchange and draft-asset streaming
+- **Active Branch:** `feature/web-fe-08-preview-contract-integration`
+- **Current Phase:** Website integration implemented and local quality gates passed; authorized browser fixtures remain unavailable
+- **Human Approval Required:** YES (Vercel project creation, `*.studentconnect.com` DNS/nameserver changes, and production deployment promotion)
+- **Blocked:** PARTIAL — full WEB-FE-08 live flow needs an authorized CRM session and two isolated institutes; cross-site browser compatibility and WEB-CRM-11 launch integration remain unverified
 
 ## Foundation
 
@@ -37,18 +37,18 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
 | WEB-FE-05 — Public Pages, Course Catalog & Course Details | Completed | `feature/web-fe-05-public-pages` | `docs/features/web-fe-05-public-pages.md` | `/about`, `/courses` (paginated), `/courses/[slug]`, `/faculty`, `/achievements`, `/contact`, shared `CourseCard` & `PageHeader`, course APIs (`no-store`). Merged to `features/website` (`9047fee`). |
 | WEB-FE-06 — Admission Enquiry Forms & Contact Actions | Completed | `feature/web-fe-06-admission-enquiry` | `docs/features/web-fe-06-admission-enquiry.md` | Same-origin `POST /api/enquiries`, reusable `<AdmissionEnquiryForm />`, consent/privacy, non-PII attribution, honeypot, idempotency, floating/mobile contact bar. Merged to `features/website` (`c8ffe4a`). |
 | WEB-FE-07 — SEO, Metadata, Sitemap & Structured Data | Completed | `feature/web-fe-07-seo-metadata` | `docs/features/web-fe-07-seo-metadata.md` | Dynamic `generateMetadata()`, canonicals, OG/Twitter, favicon (starter icon removed), Google verification, `/sitemap.xml`, `/robots.txt`, XSS-safe JSON-LD. Merged to `features/website` (`2936f7d`). |
-| WEB-FE-08 — CRM Preview Integration & Visual Parity | Partial (Foundation Done; Live Auth Blocked) | `feature/web-fe-08-draft-preview` | `docs/features/web-fe-08-draft-preview.md` | Built `src/features/preview/` adapter/API/fail-closed auth, minimal `previewMode` guards, `/preview` routes, scoped headers, and `Disallow: /preview/`. Merged to `features/website` (`2daff96`). Live CRM launch blocked on backend session exchange & draft asset streaming. |
+| WEB-FE-08 — Complete Deferred Secure Preview Integration | Website implementation complete; full authorized E2E pending | `feature/web-fe-08-preview-contract-integration` | `docs/features/web-fe-08-draft-preview.md`, `docs/api/website-draft-preview.md` | Integrated WEB-BE-13 ticket exchange, server-only cookie, current saved-draft fetch and protected same-origin asset proxy. Existing renderer and interaction guards reused. Authorized two-institute/browser verification requires CRM fixtures and WEB-CRM-11. |
 | WEB-FE-09 — Vercel Deployment & Custom Domain Integration | Partial (Prep & Local Prod Audit Done; Live Infra Pending) | `feature/web-fe-09-vercel-deployment` | `docs/features/web-fe-09-vercel-deployment.md` | Audited all 15 `force-dynamic` routes, env hygiene, zero `NEXT_PUBLIC_`/`VERCEL_` leaks, backend `vercel-client.ts`, wildcard DNS & custom domain checklist. `vercel` CLI/project absent; no remote deploy performed. |
 | WEB-FE-10 — Final End-to-End Integration & Security Verification | Complete — CONDITIONALLY READY | `feature/web-fe-10-final-integration-verification` | `docs/features/web-fe-10-final-integration-verification.md` | 80/80 tests, lint, typecheck, production build and npm audits pass; local production fail-closed checks pass. No published test tenants, Vercel project/DNS, or preview-session endpoints available for live verification. |
 
 ## Current Focus
 
-`WEB-FE-10 — Final Website Integration & Security Verification` is complete with conditional readiness on `feature/web-fe-10-final-integration-verification`. The verification report records test evidence and live checks blocked on tenant fixtures, backend preview-session contracts, and Vercel/DNS access.
+`WEB-FE-08 — Complete Deferred Secure Preview Integration` is active on `feature/web-fe-08-preview-contract-integration`. Website-side contract wiring is in place; complete authorized integration verification needs CRM-issued tickets and isolated institute fixtures.
 
 ## Next
 
 1. Provision the shared Vercel project and authorized isolated test institutes, then complete the live tenant, domain, enquiry, responsive, and performance checks listed in the WEB-FE-10 report.
-2. Approve and implement the backend preview-session and draft-asset contracts, then complete **`WEB-CRM-11 — Production Website Preview Integration`**. WEB-CRM-11 is not complete.
+2. Complete WEB-CRM-11 integration in the CRM repository, then verify successful launch and refresh using isolated institute fixtures.
 
 ## Do NOT Touch / Already Locked
 
@@ -64,6 +64,6 @@ Next.js `16.5.3` (App Router, Turbopack), React `19.3.1`, TypeScript `^5` (`stri
   2. **Media delivery (resolved for WEB-FE-03):** Implemented same-origin tenant-scoped `no-store` streaming proxy at `src/app/api/website-assets/[assetId]/route.ts` paired with plain `<img>` (`PublicAssetImage`, graceful `onError` fallback) so revoked assets are never cached by `/_next/image`.
   3. **Before `WEB-FE-05` / `WEB-FE-06` — Privacy route (`/privacy`) & Student Portal URL:** Backend exposes `footer.privacy_link_enabled` + `privacy.sections[]` (required for enquiries) with no `/privacy` in the approved route list; `header.show_student_portal_link` has no URL in the public API response.
   4. **Before `WEB-FE-06` — Enquiry/media proxy vs backend CORS + rate-limit IP:** Backend `/v1/public/websites` uses static `CORS_ORIGINS` (empty by default). Proxying via Next.js solves CORS but concentrates visitors behind the Next.js server IP against backend `req.ip` rate limiters.
-  5. **Before `WEB-FE-08` — Cross-app CRM preview auth:** Backend `GET /v1/institutes/:instituteId/website/preview` requires institute bearer auth and returns 60s signed storage URLs; no cross-origin preview ticket/token endpoint exists yet.
+  5. **WEB-FE-08 verification:** WEB-BE-13 contracts now exist and are integrated in the website. Successful two-institute launch, protected asset denial, browser cookie behavior and revocation need authorized CRM fixtures; WEB-CRM-11 remains pending.
   6. **Before `WEB-FE-09` — Production infra (`WEB-BE-12` prereq):** Shared Vercel project, `*.studentconnect.com` wildcard DNS/TLS, and backend Vercel credentials are unverified. Minor backend note: `GET /v1/public/websites/resolve` omits `Cache-Control: no-store`.
   7. **Doc drift noted (informational):** `studentconnect-crm/docs/STATE.md` contains a stale note calling mobile/phone optional; actual backend `websitePublicEnquirySchema` strictly requires `phone` (7–15 digits).
