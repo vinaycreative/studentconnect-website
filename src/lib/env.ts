@@ -73,7 +73,7 @@ const baseDomainSchema = z
       candidate.includes("://") ||
       candidate.includes("/") ||
       !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(candidate) ||
-      !candidate.includes(".")
+      (candidate !== "localhost" && !candidate.includes("."))
     ) {
       ctx.addIssue({
         code: "custom",
@@ -85,9 +85,14 @@ const baseDomainSchema = z
   });
 
 const serverEnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   BACKEND_API_BASE_URL: backendOriginSchema,
   BACKEND_API_TIMEOUT_MS: timeoutSchema,
   WEBSITE_BASE_DOMAIN: baseDomainSchema,
+}).superRefine((value, context) => {
+  if (value.WEBSITE_BASE_DOMAIN === "localhost" && value.NODE_ENV !== "development") {
+    context.addIssue({ code: "custom", path: ["WEBSITE_BASE_DOMAIN"], message: "localhost is supported only in development" });
+  }
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -102,6 +107,7 @@ export function parseServerEnv(
   source: Record<string, string | undefined>
 ): ServerEnv {
   const result = serverEnvSchema.safeParse({
+    NODE_ENV: source.NODE_ENV,
     BACKEND_API_BASE_URL: source.BACKEND_API_BASE_URL,
     BACKEND_API_TIMEOUT_MS: source.BACKEND_API_TIMEOUT_MS,
     WEBSITE_BASE_DOMAIN: source.WEBSITE_BASE_DOMAIN,

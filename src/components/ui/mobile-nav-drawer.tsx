@@ -11,23 +11,27 @@ export interface MobileNavDrawerProps {
   description?: string;
   triggerLabel?: string;
   triggerClassName?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }
 
 /**
  * Accessible slide-over navigation drawer primitive built on @base-ui/react/dialog.
  * Provides focus trapping, Escape handling, backdrop dismiss, scroll lock, and focus return.
- * Used by the future website header in WEB-FE-03 (not a production header itself).
+ * Used by the production website header (`WEB-FE-03`) and design-system showcase.
  */
 export function MobileNavDrawer({
   title = "Navigation",
   description = "Browse website pages",
   triggerLabel = "Open navigation menu",
   triggerClassName,
+  open,
+  onOpenChange,
   children,
 }: MobileNavDrawerProps) {
   return (
-    <Dialog.Root>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger
         aria-label={triggerLabel}
         className={cn(

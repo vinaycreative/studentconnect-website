@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --test src/lib/env.test.ts src/lib/http.test.ts src/lib/branding.test.ts"
+    "test": "node --test src/lib/env.test.ts src/lib/http.test.ts src/lib/branding.test.ts src/features/website/hostname.test.ts src/features/website/links.test.ts src/features/website/api.test.ts src/features/website/page.test.ts src/features/website/course.test.ts src/features/website/seo.test.ts src/features/enquiries/enquiries.test.ts src/features/preview/preview.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
